@@ -30,6 +30,22 @@ func (d Deck) IsSelected() bool {
 	return d.Selected || d.QuizSelected
 }
 
+// IsDue reports whether the flashcard is due for review on or before today (YYYY-MM-DD).
+func (f Flashcard) IsDue(today string) bool {
+	return f.NextReview == "" || f.NextReview <= today
+}
+
+// CountDue returns the number of cards in the deck due on or before today (YYYY-MM-DD).
+func (d Deck) CountDue(today string) int {
+	due := 0
+	for _, c := range d.Cards {
+		if c.IsDue(today) {
+			due++
+		}
+	}
+	return due
+}
+
 // CardRef maps an active card back to its originating deck file and card index.
 type CardRef struct {
 	Filename string

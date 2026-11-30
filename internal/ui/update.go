@@ -116,7 +116,7 @@ func (m Model) isSelectionKey(key string) bool {
 	}
 	switch m.State {
 	case StateModeSelect:
-		return idx < 7
+		return idx < 8
 	case StateDirSelect:
 		return idx < len(m.Dirs)
 	case StateDeckSelect:
@@ -167,6 +167,8 @@ func (m Model) updateModeSelect(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 	switch msg.String() {
 	case "m":
 		return m.startMarkedPractice()
+	case "b":
+		return m.openDeckBrowser(ModeDailyQuiz)
 	case "i":
 		m.openDashboard()
 		return m, nil
@@ -175,32 +177,35 @@ func (m Model) updateModeSelect(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 		m.State = StateSettings
 		return m, nil
 	case "a":
-		m.Mode = ModeReview
+		m.Mode = ModeDailyQuiz
 		return m.confirmModeSelect()
 	case "s":
-		m.Mode = ModeQuiz
+		m.Mode = ModeReview
 		return m.confirmModeSelect()
 	case "d":
-		m.Mode = ModeArabic
+		m.Mode = ModeQuiz
 		return m.confirmModeSelect()
 	case "f":
-		m.Mode = ModeMemorize
+		m.Mode = ModeArabic
 		return m.confirmModeSelect()
 	case "g":
-		m.Mode = ModeReading
+		m.Mode = ModeMemorize
 		return m.confirmModeSelect()
 	case "h":
-		m.Mode = ModeMatch
+		m.Mode = ModeReading
 		return m.confirmModeSelect()
 	case "j":
+		m.Mode = ModeMatch
+		return m.confirmModeSelect()
+	case "k":
 		m.Mode = ModeForge
 		return m.confirmModeSelect()
-	case "up", "k":
+	case "up":
 		if m.Mode > 0 {
 			m.Mode--
 		}
 	case "down":
-		if m.Mode < 6 {
+		if m.Mode < 7 {
 			m.Mode++
 		}
 	case "enter", " ":
@@ -210,6 +215,10 @@ func (m Model) updateModeSelect(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 }
 
 func (m Model) confirmModeSelect() (tea.Model, tea.Cmd) {
+	if m.Mode == ModeDailyQuiz {
+		return m.startDailyQuiz()
+	}
+
 	if m.Mode == ModeArabic {
 		m.ArabicMenuCursor = 0
 		m.State = StateArabicMenu
@@ -245,15 +254,40 @@ func (m Model) confirmModeSelect() (tea.Model, tea.Cmd) {
 		return m, nil
 	}
 
+	return m.openDeckBrowser(m.Mode)
+}
+
+func (m Model) openDeckBrowser(mode int) (tea.Model, tea.Cmd) {
 	dirs, err := deck.GetDeckDirectories(m.BaseDir)
 	if err != nil {
 		m.Err = err
 		return m, nil
 	}
+	m.Mode = mode
 	m.Dirs = dirs
 	m.DirCursor = 0
 	m.SelectedDir = ""
 	m.State = StateDirSelect
+	return m, nil
+}
+
+func (m Model) startDailyQuiz() (tea.Model, tea.Cmd) {
+	m.PlayingMarkedDeck = false
+	if m.hasAnySelectedDeck() {
+		m.QuizFallbackAllDecks = false
+		if err := m.LoadSelectedDecks(); err != nil {
+			m.Err = err
+			return m, nil
+		}
+	} else {
+		m.QuizFallbackAllDecks = true
+		if err := m.LoadAllDueDecks(); err != nil {
+			m.Err = err
+			return m, nil
+		}
+	}
+	m.SetupDailyQuiz()
+	m.State = StateQuiz
 	return m, nil
 }
 
@@ -518,6 +552,7 @@ func (m Model) goUpLevel() (tea.Model, tea.Cmd) {
 
 	if m.State == StateDirSelect {
 		if m.SelectedDir == "" {
+			m.refreshDueSummary()
 			m.State = StateModeSelect
 			return m, nil
 		}
@@ -558,7 +593,11 @@ func (m Model) startPractice() (tea.Model, tea.Cmd) {
 	if len(m.Decks) == 0 {
 		return m, nil
 	}
-	if m.Mode == ModeReview {
+	if m.Mode == ModeDailyQuiz {
+		m.QuizFallbackAllDecks = false
+		m.SetupDailyQuiz()
+		m.State = StateQuiz
+	} else if m.Mode == ModeReview {
 		m.SetupReview()
 		m.State = StateReview
 	} else if m.Mode == ModeMatch {

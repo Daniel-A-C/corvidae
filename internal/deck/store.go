@@ -97,6 +97,35 @@ func CountDecksInDir(baseDir, dir string) int {
 	return len(files)
 }
 
+// CountDueInDeckFile returns the number of due cards and total cards in a single deck YAML file.
+func CountDueInDeckFile(filePath, today string) (dueCards, totalCards int) {
+	d, err := LoadDeck(filePath)
+	if err != nil {
+		return 0, 0
+	}
+	return d.CountDue(today), len(d.Cards)
+}
+
+// CountDueInDir recursively counts due cards and decks with at least one due card in dir (excluding marked.yaml).
+func CountDueInDir(baseDir, dir, today string) (dueCards, dueDecks int) {
+	files, err := GetAllDeckFiles(baseDir, dir)
+	if err != nil {
+		return 0, 0
+	}
+	for _, rel := range files {
+		if filepath.Base(rel) == "marked.yaml" {
+			continue
+		}
+		fullPath := filepath.Join(baseDir, dir, rel)
+		due, _ := CountDueInDeckFile(fullPath, today)
+		if due > 0 {
+			dueCards += due
+			dueDecks++
+		}
+	}
+	return dueCards, dueDecks
+}
+
 // LoadDeck reads and unmarshals a YAML deck file from disk.
 func LoadDeck(filePath string) (Deck, error) {
 	var deck Deck

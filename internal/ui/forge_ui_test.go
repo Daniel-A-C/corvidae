@@ -24,11 +24,11 @@ func TestForgeEndToEndUIFlow(t *testing.T) {
 	m.Width = 100
 	m.Height = 36
 
-	// 1. Mode Select -> press 'j' to open Morpheme Forge
-	next, _ := m.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune{'j'}})
+	// 1. Mode Select -> press 'k' to open Morpheme Forge
+	next, _ := m.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune{'k'}})
 	m = next.(Model)
 	if m.State != StateForgeMenu {
-		t.Fatalf("expected StateForgeMenu after pressing 'j', got %d (status: %s)", m.State, m.StatusMessage)
+		t.Fatalf("expected StateForgeMenu after pressing 'k', got %d (status: %s)", m.State, m.StatusMessage)
 	}
 	menuView := m.View()
 	if !strings.Contains(menuView, "MORPHEME FORGE") {

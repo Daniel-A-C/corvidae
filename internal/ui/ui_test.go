@@ -69,8 +69,8 @@ func TestNavigationFlow(t *testing.T) {
 		t.Fatalf("expected StateModeSelect, got %d", m.State)
 	}
 
-	// 1. Enter from ModeSelect -> DirSelect
-	updatedM, _ := m.Update(tea.KeyMsg{Type: tea.KeyEnter})
+	// 1. Select SM-2 Review ('s') from ModeSelect -> DirSelect
+	updatedM, _ := m.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune{'s'}})
 	m = updatedM.(Model)
 	if m.State != StateDirSelect {
 		t.Fatalf("expected StateDirSelect, got %d", m.State)
@@ -311,8 +311,8 @@ func TestHummingbirdModeSelect(t *testing.T) {
 	decksDir := setupTestDecks(t)
 	m := New(decksDir)
 
-	// Direct select 's' -> Quiz mode
-	updatedM, _ := m.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune{'s'}})
+	// Direct select 'd' -> Quiz mode
+	updatedM, _ := m.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune{'d'}})
 	mQuiz := updatedM.(Model)
 	if mQuiz.State != StateDirSelect {
 		t.Fatalf("expected StateDirSelect, got %d", mQuiz.State)
@@ -321,15 +321,23 @@ func TestHummingbirdModeSelect(t *testing.T) {
 		t.Fatalf("expected ModeQuiz, got %d", mQuiz.Mode)
 	}
 
-	// Direct select 'a' -> Review mode
+	// Direct select 's' -> Review mode
 	m = New(decksDir)
-	updatedM, _ = m.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune{'a'}})
+	updatedM, _ = m.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune{'s'}})
 	mReview := updatedM.(Model)
 	if mReview.State != StateDirSelect {
 		t.Fatalf("expected StateDirSelect, got %d", mReview.State)
 	}
 	if mReview.Mode != ModeReview {
 		t.Fatalf("expected ModeReview, got %d", mReview.Mode)
+	}
+
+	// Direct select 'a' -> Daily Quiz (starts immediately in StateQuiz)
+	m = New(decksDir)
+	updatedM, _ = m.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune{'a'}})
+	mDaily := updatedM.(Model)
+	if mDaily.State != StateQuiz || !mDaily.QuizIsDaily || mDaily.Mode != ModeDailyQuiz {
+		t.Fatalf("expected StateQuiz in Daily Quiz mode, got state=%d daily=%v mode=%d", mDaily.State, mDaily.QuizIsDaily, mDaily.Mode)
 	}
 }
 
@@ -346,8 +354,8 @@ func TestHummingbirdDirSelect(t *testing.T) {
 	}
 
 	m := New(tempDir)
-	// Advance to DirSelect
-	updatedM, _ := m.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune{'a'}})
+	// Advance to DirSelect via SM-2 Review ('s')
+	updatedM, _ := m.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune{'s'}})
 	m = updatedM.(Model)
 
 	if len(m.Dirs) != 7 {
@@ -587,8 +595,8 @@ func TestMultiDirectorySelectionPersistence(t *testing.T) {
 	decksDir := setupNestedTestDecks(t)
 	m := New(decksDir)
 
-	// ModeSelect -> Enter -> DirSelect (root)
-	updatedM, _ := m.Update(tea.KeyMsg{Type: tea.KeyEnter})
+	// ModeSelect -> 's' (SM-2 Review) -> DirSelect (root)
+	updatedM, _ := m.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune{'s'}})
 	m = updatedM.(Model)
 	if m.State != StateDirSelect || m.SelectedDir != "" {
 		t.Fatalf("expected StateDirSelect at root, got state %d, dir %q", m.State, m.SelectedDir)
@@ -706,8 +714,8 @@ func TestHierarchicalDirectoryNavigationEsc(t *testing.T) {
 	decksDir := setupNestedTestDecks(t)
 	m := New(decksDir)
 
-	// ModeSelect -> Enter -> DirSelect (root)
-	updatedM, _ := m.Update(tea.KeyMsg{Type: tea.KeyEnter})
+	// ModeSelect -> 's' (SM-2 Review) -> DirSelect (root)
+	updatedM, _ := m.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune{'s'}})
 	m = updatedM.(Model)
 
 	// Enter Mandarin -> DirSelect (Mandarin)
@@ -756,8 +764,8 @@ func TestStartPracticeFromDirSelectWithTab(t *testing.T) {
 	decksDir := setupNestedTestDecks(t)
 	m := New(decksDir)
 
-	// ModeSelect -> Enter -> DirSelect (root)
-	updatedM, _ := m.Update(tea.KeyMsg{Type: tea.KeyEnter})
+	// ModeSelect -> 's' (SM-2 Review) -> DirSelect (root)
+	updatedM, _ := m.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune{'s'}})
 	m = updatedM.(Model)
 
 	// Enter Mandarin -> Enter Balatro -> Space (select balatro1.yaml)
@@ -794,11 +802,11 @@ func TestArabicModeEntry(t *testing.T) {
 		t.Fatalf("expected StateModeSelect, got %d", m.State)
 	}
 
-	// Pressing 'd' selects ModeArabic and transitions to StateArabicMenu
-	updatedM, _ := m.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune{'d'}})
+	// Pressing 'f' selects ModeArabic and transitions to StateArabicMenu
+	updatedM, _ := m.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune{'f'}})
 	m = updatedM.(Model)
 	if m.State != StateArabicMenu {
-		t.Fatalf("expected StateArabicMenu after pressing 'd', got %d", m.State)
+		t.Fatalf("expected StateArabicMenu after pressing 'f', got %d", m.State)
 	}
 
 	view := m.View()
@@ -1110,7 +1118,7 @@ func TestSelectMarkedDeckFromMenus(t *testing.T) {
 	// Test selecting from DirSelect view
 	m3 := New(decksDir)
 	// Enter ModeQuiz
-	updatedM, _ = m3.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune{'s'}})
+	updatedM, _ = m3.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune{'d'}})
 	m3 = updatedM.(Model)
 	if m3.State != StateDirSelect {
 		t.Fatalf("expected StateDirSelect, got %d", m3.State)
@@ -1133,7 +1141,7 @@ func TestSelectMarkedDeckFromMenus(t *testing.T) {
 
 	// Test navigating down with arrow keys to Marked Cards in DirSelect
 	m4 := New(decksDir)
-	updatedM, _ = m4.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune{'s'}})
+	updatedM, _ = m4.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune{'d'}})
 	m4 = updatedM.(Model)
 	// In setupTestDecks, dirs are French (0), Mandarin (1).
 	// Marked Cards is at index 2 (len(m.Dirs)).
@@ -1502,7 +1510,7 @@ func TestMemorizeModeNavigation(t *testing.T) {
 	}
 
 	// Press 'f' to enter Memorize by Options mode
-	updatedM, _ := m.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune{'f'}})
+	updatedM, _ := m.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune{'g'}})
 	m = updatedM.(Model)
 
 	if m.State != StateMemorizeSelectText {
@@ -1558,7 +1566,7 @@ func TestMemorizeWordProgressionAndFeedback(t *testing.T) {
 
 	m := NewWithOptions(decksDir, textsDir)
 	// Press 'f', then Enter (select text), then Enter (start portion)
-	updatedM, _ := m.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune{'f'}})
+	updatedM, _ := m.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune{'g'}})
 	m = updatedM.(Model)
 	updatedM, _ = m.Update(tea.KeyMsg{Type: tea.KeyEnter})
 	m = updatedM.(Model)
@@ -1633,7 +1641,7 @@ func TestMemorizePortionSelectionAndShifting(t *testing.T) {
 
 	m := NewWithOptions(decksDir, textsDir)
 	// 'f' -> Enter into portion select
-	updatedM, _ := m.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune{'f'}})
+	updatedM, _ := m.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune{'g'}})
 	m = updatedM.(Model)
 	updatedM, _ = m.Update(tea.KeyMsg{Type: tea.KeyEnter})
 	m = updatedM.(Model)
@@ -1754,7 +1762,7 @@ func TestMemorizeBackEscNavigation(t *testing.T) {
 
 	m := NewWithOptions(decksDir, textsDir)
 	// ModeSelect -> 'f' -> SelectText -> Enter -> PortionSelect -> Enter -> Memorize
-	updatedM, _ := m.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune{'f'}})
+	updatedM, _ := m.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune{'g'}})
 	m = updatedM.(Model)
 	updatedM, _ = m.Update(tea.KeyMsg{Type: tea.KeyEnter})
 	m = updatedM.(Model)
@@ -1800,7 +1808,7 @@ func TestMemorizeOptionCountSetting(t *testing.T) {
 	}
 
 	// 1. In StateMemorizeSelectText:
-	updatedM, _ := m.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune{'f'}})
+	updatedM, _ := m.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune{'g'}})
 	m = updatedM.(Model)
 	if m.State != StateMemorizeSelectText {
 		t.Fatalf("expected StateMemorizeSelectText, got %d", m.State)
@@ -1912,7 +1920,7 @@ func TestMemorizePracticeWithTwoOptions(t *testing.T) {
 	m.SetMemorizeOptionCount(2)
 
 	// 'f' -> Enter -> Enter
-	updatedM, _ := m.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune{'f'}})
+	updatedM, _ := m.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune{'g'}})
 	m = updatedM.(Model)
 	updatedM, _ = m.Update(tea.KeyMsg{Type: tea.KeyEnter})
 	m = updatedM.(Model)
@@ -1963,7 +1971,7 @@ func TestMemorizeBoxFixedDimensionsAndOptionsStability(t *testing.T) {
 
 	m := NewWithOptions(decksDir, textsDir)
 	// 'f' -> Enter -> Enter into StateMemorize
-	updatedM, _ := m.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune{'f'}})
+	updatedM, _ := m.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune{'g'}})
 	m = updatedM.(Model)
 	updatedM, _ = m.Update(tea.KeyMsg{Type: tea.KeyEnter})
 	m = updatedM.(Model)
@@ -2031,7 +2039,7 @@ func TestReadingModeSelectAndNavigate(t *testing.T) {
 	}
 
 	// Press 'g' to enter Reading mode
-	updatedM, _ := m.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune{'g'}})
+	updatedM, _ := m.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune{'h'}})
 	m = updatedM.(Model)
 
 	if m.State != StateReadingSelectText {
@@ -2084,7 +2092,7 @@ func TestReadingFlowAndWordDetail(t *testing.T) {
 	m.ReadingProgress = reading.DefaultProgress()
 
 	// Enter reading mode
-	updatedM, _ := m.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune{'g'}})
+	updatedM, _ := m.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune{'h'}})
 	m = updatedM.(Model)
 	// Select first text
 	updatedM, _ = m.Update(tea.KeyMsg{Type: tea.KeyEnter})
@@ -2159,7 +2167,7 @@ func TestReadingAggressivenessAndPureReadingMode(t *testing.T) {
 
 	m := NewWithOptions(decksDir, textsDir, readingDir)
 	m.ReadingProgress = reading.DefaultProgress()
-	updatedM, _ := m.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune{'g'}})
+	updatedM, _ := m.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune{'h'}})
 	m = updatedM.(Model)
 	updatedM, _ = m.Update(tea.KeyMsg{Type: tea.KeyEnter})
 	m = updatedM.(Model)
@@ -2198,7 +2206,7 @@ func TestReadingDiscussionBoxAndAdvance(t *testing.T) {
 	m := NewWithOptions(decksDir, textsDir, readingDir)
 	m.ReadingProgress = reading.DefaultProgress()
 
-	updatedM, _ := m.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune{'g'}})
+	updatedM, _ := m.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune{'h'}})
 	m = updatedM.(Model)
 	updatedM, _ = m.Update(tea.KeyMsg{Type: tea.KeyEnter})
 	m = updatedM.(Model)
@@ -2264,7 +2272,7 @@ func TestPersistedSelectedDecksAcrossRestarts(t *testing.T) {
 
 	// 1. Launch app, choose Quiz Mode ('s')
 	m := New(tempDir)
-	updatedM, _ := m.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune{'s'}})
+	updatedM, _ := m.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune{'d'}})
 	m = updatedM.(Model)
 	if m.State != StateDirSelect || m.Mode != ModeQuiz {
 		t.Fatalf("expected StateDirSelect in ModeQuiz, got state %d, mode %d", m.State, m.Mode)
@@ -2347,7 +2355,7 @@ func TestPersistedSelectedDecksAcrossRestarts(t *testing.T) {
 	}
 
 	// Choose Quiz mode in m2
-	updatedM2, _ := m2.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune{'s'}})
+	updatedM2, _ := m2.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune{'d'}})
 	m2 = updatedM2.(Model)
 	if m2.State != StateDirSelect {
 		t.Fatalf("expected StateDirSelect, got %d", m2.State)
@@ -2390,7 +2398,7 @@ func TestDeselectAllInDeckSelect(t *testing.T) {
 
 	m := New(tempDir)
 	// Go to Quiz mode -> enter Mandarin
-	updatedM, _ := m.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune{'s'}})
+	updatedM, _ := m.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune{'d'}})
 	m = updatedM.(Model)
 	updatedM, _ = m.Update(tea.KeyMsg{Type: tea.KeyEnter})
 	m = updatedM.(Model)
@@ -2474,7 +2482,7 @@ func TestDeselectAllInDirSelect(t *testing.T) {
 	}
 
 	// Enter Quiz Mode -> DirSelect
-	updatedM, _ := m.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune{'s'}})
+	updatedM, _ := m.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune{'d'}})
 	m = updatedM.(Model)
 	if m.State != StateDirSelect {
 		t.Fatalf("expected StateDirSelect, got %d", m.State)
@@ -2505,7 +2513,7 @@ func TestTabKeyInDeckSelect(t *testing.T) {
 	_ = deck.SaveDeck(d1Path, deck.Deck{Cards: []deck.Flashcard{{Character: "A", Meaning: "a"}}})
 
 	m := New(tempDir)
-	updatedM, _ := m.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune{'s'}})
+	updatedM, _ := m.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune{'d'}})
 	m = updatedM.(Model)
 	updatedM, _ = m.Update(tea.KeyMsg{Type: tea.KeyEnter})
 	m = updatedM.(Model)
@@ -2594,7 +2602,7 @@ func TestQuizShiftFolderSelection(t *testing.T) {
 	m := New(decksDir)
 
 	// Select Quiz mode ('s')
-	updatedM, _ := m.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune{'s'}})
+	updatedM, _ := m.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune{'d'}})
 	m = updatedM.(Model)
 	if m.State != StateDirSelect || m.Mode != ModeQuiz {
 		t.Fatalf("expected StateDirSelect in ModeQuiz, got state %d, mode %d", m.State, m.Mode)
@@ -2638,7 +2646,7 @@ func TestQuizSubfolderShiftSelectAndSubsetIndicator(t *testing.T) {
 	m := New(decksDir)
 
 	// Select Quiz mode ('s')
-	updatedM, _ := m.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune{'s'}})
+	updatedM, _ := m.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune{'d'}})
 	m = updatedM.(Model)
 
 	// Open Mandarin by pressing 'a' (regular key)
@@ -2688,7 +2696,7 @@ func TestQuizManualDeckSelectAndSubfolderIndicator(t *testing.T) {
 	m := New(decksDir)
 
 	// Enter Quiz Mode
-	updatedM, _ := m.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune{'s'}})
+	updatedM, _ := m.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune{'d'}})
 	m = updatedM.(Model)
 
 	// Open Mandarin ('a')
@@ -2747,7 +2755,7 @@ func TestShiftEnterAndShiftSpaceFolderSelect(t *testing.T) {
 	m := New(decksDir)
 
 	// Enter Quiz Mode
-	updatedM, _ := m.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune{'s'}})
+	updatedM, _ := m.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune{'d'}})
 	m = updatedM.(Model)
 
 	// Move cursor to Spanish (index 1) with 'j'
@@ -2784,7 +2792,7 @@ func TestQuizMouseClickFolderSelect(t *testing.T) {
 	m := New(decksDir)
 
 	// Enter Quiz Mode
-	updatedM, _ := m.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune{'s'}})
+	updatedM, _ := m.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune{'d'}})
 	m = updatedM.(Model)
 
 	// Simulate Shift+Click on item 0 (Mandarin): Y=2 is line 2 (first directory item)
@@ -2961,7 +2969,7 @@ func TestMemorizeMisclickIKnewItButton(t *testing.T) {
 
 	m := NewWithOptions(decksDir, textsDir)
 	// Press 'f', then Enter (select text), then Enter (start portion)
-	updatedM, _ := m.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune{'f'}})
+	updatedM, _ := m.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune{'g'}})
 	m = updatedM.(Model)
 	updatedM, _ = m.Update(tea.KeyMsg{Type: tea.KeyEnter})
 	m = updatedM.(Model)
@@ -3150,7 +3158,7 @@ func TestMatchingGameModeSelectAndMultiRoundFlow(t *testing.T) {
 	}
 
 	// Press 'h' to select Matching Game mode
-	updatedM, _ := m.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune{'h'}})
+	updatedM, _ := m.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune{'j'}})
 	m = updatedM.(Model)
 	if m.Mode != ModeMatch || m.State != StateDirSelect {
 		t.Fatalf("expected ModeMatch and StateDirSelect, got mode=%d, state=%d", m.Mode, m.State)

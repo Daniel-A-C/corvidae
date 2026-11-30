@@ -57,9 +57,10 @@ func (m Model) contextHelpBindings() (string, []helpBinding) {
 	switch m.State {
 	case StateModeSelect:
 		return "Main Menu", []helpBinding{
-			{"a - j", "Jump directly to a study mode"},
+			{"a / Enter", "Start Daily Quiz (SM-2 due cards)"},
+			{"a - k", "Jump directly to a study mode"},
 			{"↑ / ↓", "Move mode selection cursor"},
-			{"Enter / Space", "Confirm selected mode"},
+			{"b", "Browse & select decks for Daily Quiz"},
 			{"m", "Practice Marked (starred) cards"},
 			{"i", "Open Study Dashboard & Heatmap"},
 			{"c", "Open Settings (config.yaml)"},
@@ -104,6 +105,17 @@ func (m Model) contextHelpBindings() (string, []helpBinding) {
 			{"Esc / q", "Main Menu / Quit"},
 		}
 	case StateQuiz:
+		if m.QuizIsDaily {
+			return "Daily Quiz (SM-2)", []helpBinding{
+				{"a-g or 1-5", "Select answer (fast=Easy, normal=Good, wrong=re-queue)"},
+				{"Space / Enter", "Advance after feedback"},
+				{"k / w", "I knew it! (override misclick & undo re-queue)"},
+				{"m / u", "Mark or unmark card"},
+				{"b", "Browse decks (when caught up / complete)"},
+				{"r", "Quiz all cards in selected decks (when done)"},
+				{"Esc / q", "Return to Main Menu"},
+			}
+		}
 		return "Quiz Mode", []helpBinding{
 			{"a-g or 1-5", "Select multiple-choice answer"},
 			{"Space / Enter", "Advance after feedback"},

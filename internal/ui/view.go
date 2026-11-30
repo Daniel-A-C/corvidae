@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"path/filepath"
 	"strings"
+	"time"
 
 	"flashcards/internal/deck"
 
@@ -82,6 +83,8 @@ func (m Model) View() string {
 
 func (m Model) modeDisplayName() string {
 	switch m.Mode {
+	case ModeDailyQuiz:
+		return "Daily Quiz (SM-2)"
 	case ModeReview:
 		return "SM-2 Review"
 	case ModeQuiz:
@@ -115,6 +118,15 @@ func (m Model) viewModeSelect() string {
 	selectedCount := m.countSelectedDecks()
 	markedCount := len(m.MarkedCards)
 	var pills []string
+	if selectedCount > 0 {
+		if m.DailyDue.SelectedDueCards > 0 {
+			pills = append(pills, DueBadgeStyle.Render(fmt.Sprintf("%d due", m.DailyDue.SelectedDueCards)))
+		} else {
+			pills = append(pills, CorrectStyle.Render("✓ caught up"))
+		}
+	} else if m.DailyDue.AllDueCards > 0 {
+		pills = append(pills, DueBadgeStyle.Render(fmt.Sprintf("%d due", m.DailyDue.AllDueCards)))
+	}
 	if selectedCount == 1 {
 		pills = append(pills, DashboardPillStyle.Render("1 deck selected"))
 	} else if selectedCount > 1 {
@@ -131,12 +143,26 @@ func (m Model) viewModeSelect() string {
 	b.WriteString(renderSplitLine(headerLeft, headerRight, frameWidth) + "\n")
 	b.WriteString(renderDivider(frameWidth) + "\n\n")
 
+	var dailyDesc string
+	if selectedCount > 0 {
+		if m.DailyDue.SelectedDueCards > 0 {
+			dailyDesc = fmt.Sprintf("%d due in %d selected — Enter to start", m.DailyDue.SelectedDueCards, m.DailyDue.SelectedDueDecks)
+		} else {
+			dailyDesc = "All caught up in selected decks"
+		}
+	} else if m.DailyDue.AllDueCards > 0 {
+		dailyDesc = fmt.Sprintf("%d due across %d decks — Enter to start", m.DailyDue.AllDueCards, m.DailyDue.AllDueDecks)
+	} else {
+		dailyDesc = "All decks caught up!"
+	}
+
 	modes := []struct {
 		title string
 		desc  string
 	}{
-		{"Spaced Repetition (SM-2)", "Daily due flashcards & scheduling"},
-		{"Multiple Choice Quiz", "5-choice recall with live streak"},
+		{"Daily Quiz (SM-2)", dailyDesc},
+		{"Spaced Repetition (SM-2)", "Self-graded flashcards & scheduling"},
+		{"Multiple Choice Quiz", "Free practice (all cards) with streak"},
 		{"Arabic Alphabet Academy", "28 letters, cursive forms & drills"},
 		{"Memorize Texts", "Options or first-letter recitation + SRS"},
 		{"Learn by Reading", "Diglot weave immersion reader"},
@@ -176,11 +202,13 @@ func (m Model) viewModeSelect() string {
 			MarkedStarStyle.Render(fmt.Sprintf("★ Practice Marked Cards (%s)", cardWord)),
 		))
 	}
-	b.WriteString(fmt.Sprintf("  %s  %s    %s  %s\n",
+	b.WriteString(fmt.Sprintf("  %s  %s    %s  %s    %s  %s\n",
+		KeyStyle.Render("[b]"),
+		HintStyle.Render("Browse Decks"),
 		KeyStyle.Render("[i]"),
-		SectionTitleStyle.Render("Study Dashboard & Heatmap"),
+		SectionTitleStyle.Render("Dashboard"),
 		KeyStyle.Render("[c]"),
-		HintStyle.Render("Settings (config.yaml)"),
+		HintStyle.Render("Settings"),
 	))
 
 	if m.StatusMessage != "" {
@@ -188,8 +216,8 @@ func (m Model) viewModeSelect() string {
 	}
 
 	b.WriteString("\n" + renderDivider(frameWidth) + "\n")
-	footerRaw := fmt.Sprintf("[%s] Select  •  [%s] Confirm  •  [%s] Dashboard  •  [%s] Settings  •  [%s] Help  •  [%s] Quit",
-		KeyStyle.Render("a-j"), KeyStyle.Render("Enter"), KeyStyle.Render("i"), KeyStyle.Render("c"), KeyStyle.Render("?"), KeyStyle.Render("q"))
+	footerRaw := fmt.Sprintf("[%s] Select  •  [%s] Start  •  [%s] Decks  •  [%s] Dashboard  •  [%s] Settings  •  [%s] Help  •  [%s] Quit",
+		KeyStyle.Render("a-k"), KeyStyle.Render("Enter"), KeyStyle.Render("b"), KeyStyle.Render("i"), KeyStyle.Render("c"), KeyStyle.Render("?"), KeyStyle.Render("q"))
 	b.WriteString(lipgloss.NewStyle().Width(frameWidth).Align(lipgloss.Left).Render(HintStyle.Render(footerRaw)))
 
 	return renderFrame(frameWidth, b.String())
@@ -220,6 +248,7 @@ func (m Model) viewDirSelect() string {
 	b.WriteString(headerLine + "\n")
 	b.WriteString(renderDivider(frameWidth) + "\n")
 
+	today := time.Now().Format("2006-01-02")
 	for i, dir := range m.Dirs {
 		key := IndexToKey(i)
 		keyBadge := ""
@@ -240,6 +269,12 @@ func (m Model) viewDirSelect() string {
 			countStr = HintStyle.Render(fmt.Sprintf("(%d decks)", count))
 		}
 
+		dueCards, _ := deck.CountDueInDir(m.BaseDir, dirRelPath, today)
+		dueStr := ""
+		if dueCards > 0 {
+			dueStr = "  " + DueBadgeStyle.Render(fmt.Sprintf("%d due", dueCards))
+		}
+
 		selectedCount, totalDecks := m.countSelectedDecksInDir(dirRelPath)
 		var indicator string
 		if totalDecks > 0 {
@@ -255,7 +290,7 @@ func (m Model) viewDirSelect() string {
 			label = CursorStyle.Render(label)
 		}
 		leftPart := fmt.Sprintf("%s%s%s", CursorStyle.Render(cursor), keyBadge, label)
-		rightPart := countStr + indicator
+		rightPart := countStr + dueStr + indicator
 		b.WriteString(renderSplitLine(leftPart, rightPart, frameWidth) + "\n")
 		if (i+1)%5 == 0 && i < len(m.Dirs)-1 {
 			b.WriteString("\n")
@@ -334,6 +369,7 @@ func (m Model) viewDeckSelect() string {
 	b.WriteString(headerLine + "\n")
 	b.WriteString(renderDivider(frameWidth) + "\n")
 
+	today := time.Now().Format("2006-01-02")
 	for i, file := range m.DeckFiles {
 		key := IndexToKey(i)
 		keyBadge := ""
@@ -354,8 +390,14 @@ func (m Model) viewDeckSelect() string {
 		if m.Cursor == i {
 			displayFile = CursorStyle.Render(file)
 		}
-		line := fmt.Sprintf("%s%s%s %s", CursorStyle.Render(cursor), keyBadge, check, displayFile)
-		b.WriteString(line + "\n")
+		leftPart := fmt.Sprintf("%s%s%s %s", CursorStyle.Render(cursor), keyBadge, check, displayFile)
+		fullPath := filepath.Join(m.BaseDir, m.SelectedDir, file)
+		due, _ := deck.CountDueInDeckFile(fullPath, today)
+		rightPart := HintStyle.Render("caught up")
+		if due > 0 {
+			rightPart = DueBadgeStyle.Render(fmt.Sprintf("%d due", due))
+		}
+		b.WriteString(renderSplitLine(leftPart, rightPart, frameWidth) + "\n")
 		if (i+1)%5 == 0 && i < len(m.DeckFiles)-1 {
 			b.WriteString("\n")
 		}

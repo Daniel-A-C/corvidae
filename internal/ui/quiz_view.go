@@ -6,6 +6,7 @@ import (
 	"strings"
 
 	"flashcards/internal/deck"
+	"flashcards/internal/sm2"
 
 	"github.com/charmbracelet/lipgloss"
 )
@@ -25,6 +26,10 @@ func (m Model) quizFrameWidth() int {
 
 func (m Model) viewQuiz() string {
 	frameWidth := m.quizFrameWidth()
+
+	if len(m.ActiveCards) == 0 && m.QuizIsDaily {
+		return renderFrame(frameWidth, m.renderDailyQuizCaughtUp(frameWidth))
+	}
 
 	if m.CurrentIndex >= len(m.ActiveCards) {
 		return renderFrame(frameWidth, m.renderQuizComplete(frameWidth))
@@ -61,17 +66,64 @@ func (m Model) viewQuiz() string {
 	return renderFrame(frameWidth, assembled)
 }
 
+func (m Model) renderDailyQuizCaughtUp(frameWidth int) string {
+	msg := "All due cards in your selected decks are caught up."
+	if m.QuizFallbackAllDecks || !m.hasAnySelectedDeck() {
+		msg = "All due cards across your decks are caught up!"
+	}
+	var controls string
+	if m.hasAnySelectedDeck() {
+		controls = HintStyle.Render(fmt.Sprintf("[%s] Quiz all cards anyway  •  [%s] Browse decks  •  [%s] Main Menu",
+			KeyStyle.Render("r"), KeyStyle.Render("b"), KeyStyle.Render("Enter / q")))
+	} else {
+		controls = HintStyle.Render(fmt.Sprintf("[%s] Browse decks  •  [%s] Main Menu",
+			KeyStyle.Render("b"), KeyStyle.Render("Enter / q")))
+	}
+	return renderCompleteCard(frameWidth, "All caught up for today!", "", []string{
+		HintStyle.Render(msg),
+	}, controls)
+}
+
 func (m Model) renderQuizComplete(frameWidth int) string {
 	totalCards := len(m.ActiveCards)
-	accStr := "100%"
-	if totalCards > 0 {
-		accStr = fmt.Sprintf("%.1f%%", float64(m.QuizCorrect)/float64(totalCards)*100)
-	}
 	barLen := 26
 	if frameWidth < 46 {
 		barLen = 16
 	}
 	bar := renderProgressBar(totalCards, totalCards, barLen)
+
+	if m.QuizIsDaily {
+		uniqueDue := m.QuizInitialDueCount
+		if uniqueDue <= 0 {
+			uniqueDue = totalCards
+		}
+		firstTryPct := 100.0
+		if uniqueDue > 0 {
+			firstTryPct = float64(m.QuizPassedFirstTry) / float64(uniqueDue) * 100
+		}
+		stats := []string{
+			HintStyle.Render(fmt.Sprintf("Due cards cleared: %d  •  First-try accuracy: %d/%d (%.1f%%)",
+				uniqueDue, m.QuizPassedFirstTry, uniqueDue, firstTryPct)),
+		}
+		var details []string
+		if m.QuizEasyCount > 0 {
+			details = append(details, CorrectStyle.Render(fmt.Sprintf("Fast (Easy): %d", m.QuizEasyCount)))
+		}
+		if m.QuizRequeuedCount > 0 {
+			details = append(details, DueBadgeStyle.Render(fmt.Sprintf("Retried & mastered: %d", m.QuizRequeuedCount)))
+		}
+		details = append(details, HintStyle.Render(fmt.Sprintf("Best Streak: %d", m.QuizBestStreak)))
+		stats = append(stats, strings.Join(details, "  •  "))
+
+		controls := HintStyle.Render(fmt.Sprintf("[%s] Quiz all cards  •  [%s] Browse decks  •  [%s] Main Menu",
+			KeyStyle.Render("r"), KeyStyle.Render("b"), KeyStyle.Render("Enter / q")))
+		return renderCompleteCard(frameWidth, "Daily Quiz complete! SM-2 updated.", bar, stats, controls)
+	}
+
+	accStr := "100%"
+	if totalCards > 0 {
+		accStr = fmt.Sprintf("%.1f%%", float64(m.QuizCorrect)/float64(totalCards)*100)
+	}
 	stats := []string{
 		HintStyle.Render(fmt.Sprintf("Score: %d of %d  •  Accuracy: %s", m.QuizCorrect, totalCards, accStr)),
 		HintStyle.Render(fmt.Sprintf("Best Streak: %d", m.QuizBestStreak)),
@@ -99,11 +151,20 @@ func (m Model) renderQuizHeader(frameWidth int, isMarked bool) string {
 		accStr = fmt.Sprintf("%.1f%%", float64(m.QuizCorrect)/float64(answered)*100)
 	}
 
-	leftStats := HintStyle.Render(fmt.Sprintf("Quiz: Question %d of %d (%.1f%%)  •  Accuracy: %s",
-		m.CurrentIndex+1, totalCards, pct, accStr))
+	quizLabel := "Quiz"
+	if m.QuizIsDaily {
+		quizLabel = "Daily Quiz"
+	}
+	leftStats := HintStyle.Render(fmt.Sprintf("%s: Question %d of %d (%.1f%%)  •  Accuracy: %s",
+		quizLabel, m.CurrentIndex+1, totalCards, pct, accStr))
 
 	var badges []string
-	if m.Config != nil && m.Config.QuizSM2Sync {
+	if m.QuizIsDaily {
+		badges = append(badges, SyncOnPillStyle.Render("DAILY SM-2"))
+		if m.CurrentIndex < len(m.ActiveCards) && m.QuizMissedInSession != nil && m.QuizMissedInSession[quizCardKey(m.ActiveCards[m.CurrentIndex])] {
+			badges = append(badges, DueBadgeStyle.Render("↻ RETRY"))
+		}
+	} else if m.Config != nil && m.Config.QuizSM2Sync {
 		badges = append(badges, SyncOnPillStyle.Render("SM-2: ON"))
 	}
 	if isMarked {
@@ -174,6 +235,11 @@ func (m Model) renderQuizFeedback(frameWidth int, card deck.Flashcard) string {
 		lines = append(lines, wrapLabeledText("  ", "The correct answer was: ", correctOpt, CorrectStyle, frameWidth)...)
 	}
 
+	if sm2Line := m.renderQuizSM2FeedbackLine(); sm2Line != "" {
+		lines = append(lines, "")
+		lines = append(lines, "  "+sm2Line)
+	}
+
 	if card.Explanation != "" {
 		lines = append(lines, "")
 		expWidth := frameWidth - 4
@@ -187,6 +253,38 @@ func (m Model) renderQuizFeedback(frameWidth int, card deck.Flashcard) string {
 	}
 
 	return fitBlockHeight(strings.Join(lines, "\n"), quizBodyHeight)
+}
+
+func (m Model) renderQuizSM2FeedbackLine() string {
+	if !m.isQuizSM2Active() {
+		return ""
+	}
+	ivl := formatIntervalDays(m.QuizLastNextInterval)
+	dateSuffix := ""
+	if m.QuizLastNextReview != "" {
+		dateSuffix = fmt.Sprintf(" (%s)", m.QuizLastNextReview)
+	}
+	if m.QuizLastWasRetry && m.IsCorrect {
+		return HintStyle.Render("SM-2: ") + CorrectStyle.Render("Retry mastered") +
+			HintStyle.Render(fmt.Sprintf(" → next review in %s%s", ivl, dateSuffix))
+	}
+	switch m.QuizLastGrade {
+	case sm2.GradeEasy:
+		return HintStyle.Render("SM-2: ") + GradeEasyStyle.Render("Easy (fast!)") +
+			HintStyle.Render(fmt.Sprintf(" → next review in %s%s", ivl, dateSuffix))
+	case sm2.GradeGood:
+		return HintStyle.Render("SM-2: ") + GradeGoodStyle.Render("Good") +
+			HintStyle.Render(fmt.Sprintf(" → next review in %s%s", ivl, dateSuffix))
+	case sm2.GradeWrong:
+		requeueNote := ""
+		if m.QuizIsDaily {
+			requeueNote = "  •  re-queued for retry"
+		}
+		return HintStyle.Render("SM-2: ") + GradeWrongStyle.Render("Wrong") +
+			HintStyle.Render(fmt.Sprintf(" → next review in %s%s%s", ivl, dateSuffix, requeueNote))
+	default:
+		return ""
+	}
 }
 
 // renderQuizSourceBlock renders Zone 4: a subtle divider + 2 fixed lines reserved for the wrapped deck origin path.

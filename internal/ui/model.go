@@ -52,7 +52,8 @@ const (
 )
 
 const (
-	ModeReview = iota
+	ModeDailyQuiz = iota
+	ModeReview
 	ModeQuiz
 	ModeArabic
 	ModeMemorize
@@ -60,6 +61,18 @@ const (
 	ModeMatch
 	ModeForge
 )
+
+// QuizEasyThreshold is the response time threshold within which a first-try correct
+// Daily Quiz answer is automatically promoted from Good to Easy.
+const QuizEasyThreshold = 3 * time.Second
+
+// DailyDueSummary caches due-card counts for the Main Menu so View() does no disk I/O.
+type DailyDueSummary struct {
+	SelectedDueCards int
+	SelectedDueDecks int
+	AllDueCards      int
+	AllDueDecks      int
+}
 
 // MatchBatchSize is the maximum number of card pairs displayed per matching game round.
 const MatchBatchSize = 5
@@ -92,6 +105,9 @@ type Model struct {
 	ReviewGrades    [6]int
 
 	// Quiz state
+	DailyDue             DailyDueSummary
+	QuizIsDaily          bool
+	QuizFallbackAllDecks bool
 	QuizOptions          []string
 	CorrectIndex         int
 	QuizSelectedIdx      int
@@ -102,6 +118,17 @@ type Model struct {
 	QuizPrevStreak       int
 	QuizBestStreak       int
 	QuizLastCardSnapshot *deck.Flashcard
+	QuizQuestionStart    time.Time
+	QuizLastGrade        int
+	QuizLastNextInterval int
+	QuizLastNextReview   string
+	QuizLastWasRetry     bool
+	QuizLastRequeuedIdx  int
+	QuizMissedInSession  map[string]bool
+	QuizRequeuedCount    int
+	QuizInitialDueCount  int
+	QuizPassedFirstTry   int
+	QuizEasyCount        int
 
 	// Arabic Academy state
 	ArabicMenuCursor    int
@@ -253,9 +280,11 @@ func NewWithConfig(cfg *config.Config) Model {
 		Config:              &cfgCopy,
 		Stats:               st,
 		State:               StateModeSelect,
-		Mode:                ModeReview,
+		Mode:                ModeDailyQuiz,
 		Dirs:                dirs,
 		SelectedFiles:       make(map[string]bool),
+		QuizLastGrade:       -1,
+		QuizLastRequeuedIdx: -1,
 		MemorizeOptionCount: cfgCopy.MemorizeOptions,
 		MemorizeTypingMode:  cfgCopy.MemorizeMode == config.MemorizeModeTyping,
 		MatchHidePinyin:     cfgCopy.MatchHidePinyin,
@@ -264,6 +293,7 @@ func NewWithConfig(cfg *config.Config) Model {
 	}
 	m.LoadMarkedDeck()
 	m.LoadPersistedSelectedDecks()
+	m.refreshDueSummary()
 	return m
 }
 
@@ -656,6 +686,8 @@ func (m *Model) SetupQuiz() {
 	rand.Shuffle(len(all), func(i, j int) { all[i], all[j] = all[j], all[i] })
 	m.ActiveCards = all
 	m.CurrentIndex = 0
+	m.QuizIsDaily = false
+	m.QuizFallbackAllDecks = false
 	m.QuizSelectedIdx = -1
 	m.ShowFeedback = false
 	m.IsCorrect = false
@@ -664,7 +696,124 @@ func (m *Model) SetupQuiz() {
 	m.QuizPrevStreak = 0
 	m.QuizBestStreak = 0
 	m.QuizLastCardSnapshot = nil
+	m.QuizLastGrade = -1
+	m.QuizLastNextInterval = 0
+	m.QuizLastNextReview = ""
+	m.QuizLastWasRetry = false
+	m.QuizLastRequeuedIdx = -1
+	m.QuizMissedInSession = nil
+	m.QuizRequeuedCount = 0
+	m.QuizInitialDueCount = len(all)
+	m.QuizPassedFirstTry = 0
+	m.QuizEasyCount = 0
+	m.QuizQuestionStart = time.Now()
 	m.GenerateQuizOptions()
+}
+
+// SetupDailyQuiz prepares only due SM-2 cards from m.Decks for an adaptive Daily Quiz session.
+func (m *Model) SetupDailyQuiz() {
+	today := time.Now().Format("2006-01-02")
+	var due []deck.CardRef
+	for file, d := range m.Decks {
+		for i, card := range d.Cards {
+			if card.IsDue(today) {
+				due = append(due, deck.CardRef{Filename: file, OrigIdx: i})
+			}
+		}
+	}
+
+	rand.Shuffle(len(due), func(i, j int) { due[i], due[j] = due[j], due[i] })
+	m.ActiveCards = due
+	m.CurrentIndex = 0
+	m.QuizIsDaily = true
+	m.QuizSelectedIdx = -1
+	m.ShowFeedback = false
+	m.IsCorrect = false
+	m.QuizCorrect = 0
+	m.QuizStreak = 0
+	m.QuizPrevStreak = 0
+	m.QuizBestStreak = 0
+	m.QuizLastCardSnapshot = nil
+	m.QuizLastGrade = -1
+	m.QuizLastNextInterval = 0
+	m.QuizLastNextReview = ""
+	m.QuizLastWasRetry = false
+	m.QuizLastRequeuedIdx = -1
+	m.QuizMissedInSession = make(map[string]bool)
+	m.QuizRequeuedCount = 0
+	m.QuizInitialDueCount = len(due)
+	m.QuizPassedFirstTry = 0
+	m.QuizEasyCount = 0
+	m.QuizQuestionStart = time.Now()
+	m.GenerateQuizOptions()
+}
+
+// isQuizSM2Active reports whether quiz answers should update SM-2 scheduling.
+func (m Model) isQuizSM2Active() bool {
+	return m.QuizIsDaily || (m.Config != nil && m.Config.QuizSM2Sync)
+}
+
+// quizCardKey returns a stable identifier for a CardRef within a quiz session.
+func quizCardKey(ref deck.CardRef) string {
+	return fmt.Sprintf("%s#%d", ref.Filename, ref.OrigIdx)
+}
+
+// LoadAllDueDecks loads every deck in BaseDir (excluding marked.yaml) that has at least one due card.
+func (m *Model) LoadAllDueDecks() error {
+	m.Decks = make(map[string]deck.Deck)
+	if m.BaseDir == "" {
+		return nil
+	}
+	today := time.Now().Format("2006-01-02")
+	allFiles, err := deck.GetAllDeckFiles(m.BaseDir, "")
+	if err != nil {
+		return err
+	}
+	for _, rel := range allFiles {
+		if filepath.Base(rel) == "marked.yaml" {
+			continue
+		}
+		fullPath := filepath.Join(m.BaseDir, rel)
+		loaded, err := deck.LoadDeck(fullPath)
+		if err != nil {
+			continue
+		}
+		if loaded.CountDue(today) > 0 {
+			m.Decks[fullPath] = loaded
+		}
+	}
+	return nil
+}
+
+// refreshDueSummary scans BaseDir to update cached due-card counts for the Main Menu.
+func (m *Model) refreshDueSummary() {
+	var summary DailyDueSummary
+	if m.BaseDir == "" {
+		m.DailyDue = summary
+		return
+	}
+	today := time.Now().Format("2006-01-02")
+	allFiles, err := deck.GetAllDeckFiles(m.BaseDir, "")
+	if err != nil {
+		m.DailyDue = summary
+		return
+	}
+	for _, rel := range allFiles {
+		if filepath.Base(rel) == "marked.yaml" {
+			continue
+		}
+		fullPath := filepath.Join(m.BaseDir, rel)
+		due, _ := deck.CountDueInDeckFile(fullPath, today)
+		if due > 0 {
+			summary.AllDueCards += due
+			summary.AllDueDecks++
+			if m.isDeckPathSelected(rel, filepath.Base(rel)) {
+				summary.SelectedDueCards += due
+				summary.SelectedDueDecks++
+			}
+		}
+	}
+	m.DailyDue = summary
 }
 
 // GenerateQuizOptions generates random multiple-choice distractors for the current question,
