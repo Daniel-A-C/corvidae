@@ -110,7 +110,7 @@ func (m Model) updateQuiz(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 		return m, nil
 	}
 
-	if msg.String() == "S" && !m.QuizIsDaily && m.Config != nil {
+	if msg.String() == "S" && !m.isQuizAdaptive() && m.Config != nil {
 		m.Config.QuizSM2Sync = !m.Config.QuizSM2Sync
 		m.saveConfig()
 		return m, nil
@@ -118,6 +118,10 @@ func (m Model) updateQuiz(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 
 	if m.CurrentIndex >= len(m.ActiveCards) {
 		switch msg.String() {
+		case "n":
+			if m.isQuizAdaptive() {
+				return m.startLearnNew()
+			}
 		case "r":
 			if m.isPlayingMarkedDeck() {
 				m.LoadMarkedDeck()
@@ -128,12 +132,12 @@ func (m Model) updateQuiz(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 				}
 				return m.startMarkedPractice()
 			}
-			if m.QuizIsDaily && len(m.Decks) == 0 && m.hasAnySelectedDeck() {
+			if m.isQuizAdaptive() && m.hasAnySelectedDeck() {
 				_ = m.LoadSelectedDecks()
 			}
 			m.SetupQuiz()
 		case "b":
-			if m.QuizIsDaily {
+			if m.isQuizAdaptive() {
 				return m.openDeckBrowser(ModeDailyQuiz)
 			}
 		case "enter":
@@ -158,7 +162,7 @@ func (m Model) updateQuiz(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 				if m.QuizStreak > m.QuizBestStreak {
 					m.QuizBestStreak = m.QuizStreak
 				}
-				if m.QuizIsDaily && m.CurrentIndex < len(m.ActiveCards) {
+				if m.isQuizAdaptive() && m.CurrentIndex < len(m.ActiveCards) {
 					if m.QuizLastRequeuedIdx > m.CurrentIndex && m.QuizLastRequeuedIdx < len(m.ActiveCards) {
 						m.ActiveCards = append(m.ActiveCards[:m.QuizLastRequeuedIdx], m.ActiveCards[m.QuizLastRequeuedIdx+1:]...)
 						if m.QuizRequeuedCount > 0 {
@@ -180,6 +184,9 @@ func (m Model) updateQuiz(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 				m.ShowFeedback = false
 				m.QuizSelectedIdx = -1
 				m.CurrentIndex++
+				if m.CurrentIndex >= len(m.ActiveCards) && m.isQuizAdaptive() {
+					m.refreshLearnPreview()
+				}
 				m.QuizQuestionStart = time.Now()
 				m.GenerateQuizOptions()
 				return m, nil
@@ -190,6 +197,9 @@ func (m Model) updateQuiz(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 			m.QuizLastCardSnapshot = nil
 			m.QuizLastRequeuedIdx = -1
 			m.CurrentIndex++
+			if m.CurrentIndex >= len(m.ActiveCards) && m.isQuizAdaptive() {
+				m.refreshLearnPreview()
+			}
 			m.QuizQuestionStart = time.Now()
 			m.GenerateQuizOptions()
 			return m, nil
@@ -246,7 +256,7 @@ func (m Model) updateQuiz(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 				m.QuizPassedFirstTry++
 				if m.isQuizSM2Active() {
 					grade := sm2.GradeGood
-					if m.QuizIsDaily && !m.QuizQuestionStart.IsZero() && time.Since(m.QuizQuestionStart) <= QuizEasyThreshold {
+					if m.isQuizAdaptive() && !m.QuizQuestionStart.IsZero() && time.Since(m.QuizQuestionStart) <= QuizEasyThreshold {
 						grade = sm2.GradeEasy
 						m.QuizEasyCount++
 					}
@@ -276,7 +286,7 @@ func (m Model) updateQuiz(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 					m.QuizLastNextReview = d.Cards[ref.OrigIdx].NextReview
 				}
 			}
-			if m.QuizIsDaily {
+			if m.isQuizAdaptive() {
 				if m.QuizMissedInSession == nil {
 					m.QuizMissedInSession = make(map[string]bool)
 				}

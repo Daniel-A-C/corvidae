@@ -29,7 +29,7 @@ func (m Model) updateDashboard(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 }
 
 func (m Model) updateSettings(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
-	const numSettings = 6
+	const numSettings = 7
 
 	idx := KeyToIndex(msg.String())
 	if idx >= 0 && idx < numSettings {
@@ -79,6 +79,19 @@ func (m *Model) toggleSetting(idx int) {
 	case 5:
 		m.Config.ForgeSM2Sync = !m.Config.ForgeSM2Sync
 		m.saveConfig()
+	case 6:
+		switch m.Config.LearnBatchSize {
+		case 5:
+			m.Config.LearnBatchSize = 10
+		case 10:
+			m.Config.LearnBatchSize = 15
+		case 15:
+			m.Config.LearnBatchSize = 20
+		default:
+			m.Config.LearnBatchSize = 5
+		}
+		m.saveConfig()
+		m.refreshLearnPreview()
 	}
 	if m.Config.FilePath != "" {
 		m.StatusMessage = "✓ Saved to " + m.Config.FilePath

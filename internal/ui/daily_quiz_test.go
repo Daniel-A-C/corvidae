@@ -309,3 +309,194 @@ func TestDailyQuizCaughtUpAndDeckBrowserDueBadges(t *testing.T) {
 		t.Errorf("expected 'caught up' badge in DeckSelect, got:\n%s", m.View())
 	}
 }
+
+func TestLearnNewFromDailyQuizCompleteAndAutoSelect(t *testing.T) {
+	tmp := t.TempDir()
+	decksDir := filepath.Join(tmp, "decks")
+	today := time.Now().Format("2006-01-02")
+	future := time.Now().AddDate(0, 0, 7).Format("2006-01-02")
+
+	// Deck 01 is selected with 1 due card (and 1 future card)
+	deck01Path := filepath.Join(decksDir, "Mandarin", "Story", "01_part1.yaml")
+	if err := deck.SaveDeck(deck01Path, deck.Deck{
+		Selected: true,
+		Cards: []deck.Flashcard{
+			{Character: "水", Pinyin: "shuǐ", Meaning: "Water", Reps: 1, Interval: 1, Ease: 2.5, NextReview: today},
+			{Character: "火", Pinyin: "huǒ", Meaning: "Fire", Reps: 2, Interval: 6, Ease: 2.5, NextReview: future},
+		},
+	}); err != nil {
+		t.Fatalf("SaveDeck 01 failed: %v", err)
+	}
+
+	// Deck 02 is NOT selected and has 5 brand-new cards
+	deck02Path := filepath.Join(decksDir, "Mandarin", "Story", "02_part2.yaml")
+	if err := deck.SaveDeck(deck02Path, deck.Deck{
+		Selected: false,
+		Cards: []deck.Flashcard{
+			{Character: "山", Pinyin: "shān", Meaning: "Mountain"},
+			{Character: "风", Pinyin: "fēng", Meaning: "Wind"},
+			{Character: "云", Pinyin: "yún", Meaning: "Cloud"},
+			{Character: "雨", Pinyin: "yǔ", Meaning: "Rain"},
+			{Character: "雪", Pinyin: "xuě", Meaning: "Snow"},
+		},
+	}); err != nil {
+		t.Fatalf("SaveDeck 02 failed: %v", err)
+	}
+
+	cfg := config.Default()
+	cfg.FilePath = filepath.Join(tmp, "config.yaml")
+	cfg.DecksDir = decksDir
+	cfg.StatsFile = filepath.Join(tmp, "stats.yaml")
+	cfg.LearnBatchSize = 3
+
+	m := NewWithConfig(cfg)
+	m.Width = 100
+	m.Height = 40
+
+	// 1. Start Daily Quiz (1 due card from 01_part1)
+	updated, _ := m.Update(tea.KeyMsg{Type: tea.KeyEnter})
+	m = updated.(Model)
+	if len(m.ActiveCards) != 1 {
+		t.Fatalf("expected 1 due card, got %d", len(m.ActiveCards))
+	}
+
+	// Answer correctly and advance to Daily Quiz Complete screen
+	updated, _ = m.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune(IndexToKey(m.CorrectIndex))})
+	m = updated.(Model)
+	updated, _ = m.Update(tea.KeyMsg{Type: tea.KeySpace})
+	m = updated.(Model)
+
+	completeView := m.View()
+	if !strings.Contains(completeView, "Daily Quiz complete!") {
+		t.Fatalf("expected Daily Quiz complete screen, got:\n%s", completeView)
+	}
+	if !strings.Contains(completeView, "02_part2.yaml") || !strings.Contains(completeView, "Learn 3 new cards") {
+		t.Errorf("expected complete screen to preview 3 new cards from 02_part2.yaml, got:\n%s", completeView)
+	}
+
+	// 2. Press 'n' to launch Learn New Things Mode
+	updated, _ = m.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune{'n'}})
+	m = updated.(Model)
+	if m.State != StateQuiz || !m.QuizIsLearnNew {
+		t.Fatalf("expected StateQuiz with QuizIsLearnNew=true, got state=%d learnNew=%v", m.State, m.QuizIsLearnNew)
+	}
+	if len(m.ActiveCards) != 3 {
+		t.Fatalf("expected batch of 3 new cards, got %d", len(m.ActiveCards))
+	}
+	if !strings.Contains(m.View(), "✦ LEARN NEW") {
+		t.Errorf("expected LEARN NEW badge in header, got:\n%s", m.View())
+	}
+
+	// Verify 02_part2.yaml was automatically selected and persisted on disk
+	d02, err := deck.LoadDeck(deck02Path)
+	if err != nil {
+		t.Fatalf("LoadDeck 02 failed: %v", err)
+	}
+	if !d02.Selected {
+		t.Errorf("expected 02_part2.yaml to be persisted with selected: true")
+	}
+
+	// 3. Complete all 3 new cards
+	for i := 0; i < 3; i++ {
+		updated, _ = m.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune(IndexToKey(m.CorrectIndex))})
+		m = updated.(Model)
+		updated, _ = m.Update(tea.KeyMsg{Type: tea.KeySpace})
+		m = updated.(Model)
+	}
+
+	learnDoneView := m.View()
+	if !strings.Contains(learnDoneView, "New cards learned! SM-2 updated.") {
+		t.Fatalf("expected Learn New complete title, got:\n%s", learnDoneView)
+	}
+	if !strings.Contains(learnDoneView, "Added to active decks") {
+		t.Errorf("expected 'Added to active decks' notice, got:\n%s", learnDoneView)
+	}
+	if !strings.Contains(learnDoneView, "Learn 2 more new") {
+		t.Errorf("expected prompt for remaining 2 new cards, got:\n%s", learnDoneView)
+	}
+
+	// Verify 3 cards in 02_part2 now have SM-2 Reps=1 and 2 remain new
+	d02, err = deck.LoadDeck(deck02Path)
+	if err != nil {
+		t.Fatalf("LoadDeck 02 failed: %v", err)
+	}
+	if d02.CountNew() != 2 {
+		t.Errorf("expected 2 new cards remaining in 02_part2, got %d", d02.CountNew())
+	}
+
+	// 4. Press 'n' again to learn the final 2 cards
+	updated, _ = m.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune{'n'}})
+	m = updated.(Model)
+	if !m.QuizIsLearnNew || len(m.ActiveCards) != 2 {
+		t.Fatalf("expected second batch of 2 new cards, got learnNew=%v len=%d", m.QuizIsLearnNew, len(m.ActiveCards))
+	}
+	for i := 0; i < 2; i++ {
+		updated, _ = m.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune(IndexToKey(m.CorrectIndex))})
+		m = updated.(Model)
+		updated, _ = m.Update(tea.KeyMsg{Type: tea.KeySpace})
+		m = updated.(Model)
+	}
+
+	// No new cards left anywhere -> pressing 'n' should show "All cards learned!"
+	updated, _ = m.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune{'n'}})
+	m = updated.(Model)
+	if !strings.Contains(m.View(), "All cards learned!") {
+		t.Errorf("expected 'All cards learned!' screen when 0 new cards remain, got:\n%s", m.View())
+	}
+}
+
+func TestLearnNewFromCaughtUpAndMainMenu(t *testing.T) {
+	tmp := t.TempDir()
+	decksDir := filepath.Join(tmp, "decks")
+	future := time.Now().AddDate(0, 0, 7).Format("2006-01-02")
+
+	// Selected deck is caught up
+	if err := deck.SaveDeck(filepath.Join(decksDir, "Mandarin", "01_done.yaml"), deck.Deck{
+		Selected: true,
+		Cards: []deck.Flashcard{
+			{Character: "水", Pinyin: "shuǐ", Meaning: "Water", Reps: 2, Interval: 6, Ease: 2.5, NextReview: future},
+		},
+	}); err != nil {
+		t.Fatalf("SaveDeck failed: %v", err)
+	}
+	// Sibling deck has new cards
+	if err := deck.SaveDeck(filepath.Join(decksDir, "Mandarin", "02_next.yaml"), deck.Deck{
+		Selected: false,
+		Cards: []deck.Flashcard{
+			{Character: "火", Pinyin: "huǒ", Meaning: "Fire"},
+			{Character: "山", Pinyin: "shān", Meaning: "Mountain"},
+		},
+	}); err != nil {
+		t.Fatalf("SaveDeck failed: %v", err)
+	}
+
+	cfg := config.Default()
+	cfg.FilePath = filepath.Join(tmp, "config.yaml")
+	cfg.DecksDir = decksDir
+	cfg.StatsFile = filepath.Join(tmp, "stats.yaml")
+
+	m := NewWithConfig(cfg)
+	m.Width = 100
+	m.Height = 40
+
+	// Main Menu shows Learn New option
+	mainView := m.View()
+	if !strings.Contains(mainView, "Learn New") {
+		t.Errorf("expected Main Menu to show Learn New shortcut, got:\n%s", mainView)
+	}
+
+	// Enter Daily Quiz -> Caught Up screen shows [n] Learn 2 new cards
+	updated, _ := m.Update(tea.KeyMsg{Type: tea.KeyEnter})
+	m = updated.(Model)
+	caughtUpView := m.View()
+	if !strings.Contains(caughtUpView, "All caught up for today!") || !strings.Contains(caughtUpView, "Learn 2 new cards") {
+		t.Fatalf("expected caught-up screen with Learn 2 new cards, got:\n%s", caughtUpView)
+	}
+
+	// Press 'n' from caught-up screen -> enters Learn New Things Mode
+	updated, _ = m.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune{'n'}})
+	m = updated.(Model)
+	if m.State != StateQuiz || !m.QuizIsLearnNew || len(m.ActiveCards) != 2 {
+		t.Fatalf("expected Learn New session with 2 cards, got state=%d learnNew=%v len=%d", m.State, m.QuizIsLearnNew, len(m.ActiveCards))
+	}
+}

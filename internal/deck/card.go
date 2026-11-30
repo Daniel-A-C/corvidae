@@ -30,9 +30,25 @@ func (d Deck) IsSelected() bool {
 	return d.Selected || d.QuizSelected
 }
 
+// IsNew reports whether the flashcard has never been reviewed yet.
+func (f Flashcard) IsNew() bool {
+	return f.Reps == 0 && f.NextReview == ""
+}
+
 // IsDue reports whether the flashcard is due for review on or before today (YYYY-MM-DD).
 func (f Flashcard) IsDue(today string) bool {
 	return f.NextReview == "" || f.NextReview <= today
+}
+
+// CountNew returns the number of unlearned (never reviewed) cards in the deck.
+func (d Deck) CountNew() int {
+	n := 0
+	for _, c := range d.Cards {
+		if c.IsNew() {
+			n++
+		}
+	}
+	return n
 }
 
 // CountDue returns the number of cards in the deck due on or before today (YYYY-MM-DD).

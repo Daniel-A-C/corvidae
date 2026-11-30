@@ -37,6 +37,11 @@ func (m Model) settingsRows() []settingRow {
 		memMode = "First-Letter Typing"
 	}
 
+	learnBatch := 10
+	if m.Config != nil && m.Config.LearnBatchSize > 0 {
+		learnBatch = m.Config.LearnBatchSize
+	}
+
 	return []settingRow{
 		{
 			label: "Quiz → SM-2 Sync",
@@ -67,6 +72,11 @@ func (m Model) settingsRows() []settingRow {
 			label: "Forge → SM-2 Deck Sync",
 			desc:  "Also sync proven Morpheme Forge compounds to matching Mandarin decks",
 			value: forgeSync,
+		},
+		{
+			label: "Learn New Batch Size",
+			desc:  "New cards introduced per Learn New Things session (5 / 10 / 15 / 20)",
+			value: fmt.Sprintf("%d cards", learnBatch),
 		},
 	}
 }

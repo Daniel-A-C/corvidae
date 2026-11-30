@@ -10,14 +10,15 @@ import (
 )
 
 const (
-	DefaultConfigPath  = "config.yaml"
-	DefaultDecksDir    = "decks"
-	DefaultTextsDir    = "memorizationTexts"
-	DefaultReadingDir  = "readingTranslationTexts"
-	DefaultForgeDir    = "forge"
-	DefaultStatsFile   = "stats.yaml"
-	MemorizeModeOpts   = "options"
-	MemorizeModeTyping = "typing"
+	DefaultConfigPath     = "config.yaml"
+	DefaultDecksDir       = "decks"
+	DefaultTextsDir       = "memorizationTexts"
+	DefaultReadingDir     = "readingTranslationTexts"
+	DefaultForgeDir       = "forge"
+	DefaultStatsFile      = "stats.yaml"
+	DefaultLearnBatchSize = 10
+	MemorizeModeOpts      = "options"
+	MemorizeModeTyping    = "typing"
 )
 
 // Config holds persisted user preferences for Corvidae.
@@ -33,6 +34,7 @@ type Config struct {
 	MatchHidePinyin bool   `yaml:"match_hide_pinyin"`
 	MemorizeOptions int    `yaml:"memorize_options,omitempty"` // 2 to 5
 	MemorizeMode    string `yaml:"memorize_mode,omitempty"`    // "options" or "typing"
+	LearnBatchSize  int    `yaml:"learn_batch_size,omitempty"` // default 10
 	FilePath        string `yaml:"-"`
 }
 
@@ -50,6 +52,7 @@ func Default() *Config {
 		MatchHidePinyin: false,
 		MemorizeOptions: 5,
 		MemorizeMode:    MemorizeModeOpts,
+		LearnBatchSize:  DefaultLearnBatchSize,
 		FilePath:        DefaultConfigPath,
 	}
 }
@@ -76,6 +79,9 @@ func (c *Config) Normalize() {
 	}
 	if c.MemorizeMode != MemorizeModeOpts && c.MemorizeMode != MemorizeModeTyping {
 		c.MemorizeMode = MemorizeModeOpts
+	}
+	if c.LearnBatchSize < 3 || c.LearnBatchSize > 50 {
+		c.LearnBatchSize = DefaultLearnBatchSize
 	}
 }
 

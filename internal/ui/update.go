@@ -154,7 +154,7 @@ func (m Model) isSelectionKey(key string) bool {
 			return true
 		}
 	case StateSettings:
-		return idx < 6
+		return idx < 7
 	}
 	return false
 }
@@ -167,6 +167,8 @@ func (m Model) updateModeSelect(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 	switch msg.String() {
 	case "m":
 		return m.startMarkedPractice()
+	case "n":
+		return m.startLearnNew()
 	case "b":
 		return m.openDeckBrowser(ModeDailyQuiz)
 	case "i":
@@ -287,6 +289,45 @@ func (m Model) startDailyQuiz() (tea.Model, tea.Cmd) {
 		}
 	}
 	m.SetupDailyQuiz()
+	m.State = StateQuiz
+	return m, nil
+}
+
+func (m Model) startLearnNew() (tea.Model, tea.Cmd) {
+	m.PlayingMarkedDeck = false
+	batch, err := deck.RecommendNewBatch(m.BaseDir, m.selectedDeckRelPaths(), m.learnBatchSize())
+	if err != nil {
+		m.Err = err
+		return m, nil
+	}
+
+	m.LearnAddedDecks = nil
+	m.LearnSourceDeck = batch.PrimaryDeckRel
+	m.LearnReason = batch.Reason
+
+	if len(batch.Cards) == 0 {
+		m.Decks = make(map[string]deck.Deck)
+		m.SetupLearnNewQuiz(nil)
+		m.refreshLearnPreview()
+		m.State = StateQuiz
+		return m, nil
+	}
+
+	// Automatically add newly introduced deck(s) to selected decks and persist selected: true
+	for _, rel := range batch.NewlyAddedRels {
+		m.SelectedFiles[rel] = true
+		m.saveDeckSelection(rel, filepath.Base(rel), true)
+		m.LearnAddedDecks = append(m.LearnAddedDecks, rel)
+	}
+
+	m.Decks = batch.Decks
+	for fullPath, d := range m.Decks {
+		d.Selected = true
+		d.QuizSelected = false
+		m.Decks[fullPath] = d
+	}
+
+	m.SetupLearnNewQuiz(batch.Cards)
 	m.State = StateQuiz
 	return m, nil
 }

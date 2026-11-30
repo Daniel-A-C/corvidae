@@ -27,6 +27,10 @@ func (m Model) quizFrameWidth() int {
 func (m Model) viewQuiz() string {
 	frameWidth := m.quizFrameWidth()
 
+	if len(m.ActiveCards) == 0 && m.QuizIsLearnNew {
+		return renderFrame(frameWidth, m.renderLearnNewEmpty(frameWidth))
+	}
+
 	if len(m.ActiveCards) == 0 && m.QuizIsDaily {
 		return renderFrame(frameWidth, m.renderDailyQuizCaughtUp(frameWidth))
 	}
@@ -66,22 +70,65 @@ func (m Model) viewQuiz() string {
 	return renderFrame(frameWidth, assembled)
 }
 
+func (m Model) renderLearnNewEmpty(frameWidth int) string {
+	stats := []string{
+		HintStyle.Render("Every card across your decks has already been introduced into SM-2!"),
+	}
+	var parts []string
+	if m.hasAnySelectedDeck() {
+		parts = append(parts, fmt.Sprintf("[%s] Quiz all cards", KeyStyle.Render("r")))
+	}
+	parts = append(parts,
+		fmt.Sprintf("[%s] Browse decks", KeyStyle.Render("b")),
+		fmt.Sprintf("[%s] Main Menu", KeyStyle.Render("Enter / q")),
+	)
+	controls := HintStyle.Render(strings.Join(parts, "  •  "))
+	return renderCompleteCard(frameWidth, "All cards learned!", "", stats, controls)
+}
+
+func (m Model) formatLearnPreviewLine(prefix string) string {
+	p := m.NextLearnPreview
+	if p.CardCount <= 0 {
+		return ""
+	}
+	cardWord := "new cards"
+	if p.CardCount == 1 {
+		cardWord = "new card"
+	}
+	deckLabel := p.PrimaryDeckRel
+	if deckLabel == "" {
+		deckLabel = p.PrimaryDeckName
+	}
+	line := fmt.Sprintf("%s%d %s from %s", prefix, p.CardCount, cardWord, deckLabel)
+	if p.Reason != "" {
+		line += fmt.Sprintf(" (%s)", p.Reason)
+	}
+	return LearnNewPillStyle.Render("✦ NEXT") + " " + HintStyle.Render(line)
+}
+
 func (m Model) renderDailyQuizCaughtUp(frameWidth int) string {
 	msg := "All due cards in your selected decks are caught up."
 	if m.QuizFallbackAllDecks || !m.hasAnySelectedDeck() {
 		msg = "All due cards across your decks are caught up!"
 	}
-	var controls string
-	if m.hasAnySelectedDeck() {
-		controls = HintStyle.Render(fmt.Sprintf("[%s] Quiz all cards anyway  •  [%s] Browse decks  •  [%s] Main Menu",
-			KeyStyle.Render("r"), KeyStyle.Render("b"), KeyStyle.Render("Enter / q")))
-	} else {
-		controls = HintStyle.Render(fmt.Sprintf("[%s] Browse decks  •  [%s] Main Menu",
-			KeyStyle.Render("b"), KeyStyle.Render("Enter / q")))
+	stats := []string{HintStyle.Render(msg)}
+	if previewLine := m.formatLearnPreviewLine(""); previewLine != "" {
+		stats = append(stats, previewLine)
 	}
-	return renderCompleteCard(frameWidth, "All caught up for today!", "", []string{
-		HintStyle.Render(msg),
-	}, controls)
+
+	var parts []string
+	if m.NextLearnPreview.CardCount > 0 {
+		parts = append(parts, fmt.Sprintf("[%s] Learn %d new cards", KeyStyle.Render("n"), m.NextLearnPreview.CardCount))
+	}
+	if m.hasAnySelectedDeck() {
+		parts = append(parts, fmt.Sprintf("[%s] Quiz all cards anyway", KeyStyle.Render("r")))
+	}
+	parts = append(parts,
+		fmt.Sprintf("[%s] Browse decks", KeyStyle.Render("b")),
+		fmt.Sprintf("[%s] Main Menu", KeyStyle.Render("Enter / q")),
+	)
+	controls := HintStyle.Render(strings.Join(parts, "  •  "))
+	return renderCompleteCard(frameWidth, "All caught up for today!", "", stats, controls)
 }
 
 func (m Model) renderQuizComplete(frameWidth int) string {
@@ -92,19 +139,26 @@ func (m Model) renderQuizComplete(frameWidth int) string {
 	}
 	bar := renderProgressBar(totalCards, totalCards, barLen)
 
-	if m.QuizIsDaily {
-		uniqueDue := m.QuizInitialDueCount
-		if uniqueDue <= 0 {
-			uniqueDue = totalCards
+	if m.isQuizAdaptive() {
+		uniqueCards := m.QuizInitialDueCount
+		if uniqueCards <= 0 {
+			uniqueCards = totalCards
 		}
 		firstTryPct := 100.0
-		if uniqueDue > 0 {
-			firstTryPct = float64(m.QuizPassedFirstTry) / float64(uniqueDue) * 100
+		if uniqueCards > 0 {
+			firstTryPct = float64(m.QuizPassedFirstTry) / float64(uniqueCards) * 100
 		}
-		stats := []string{
-			HintStyle.Render(fmt.Sprintf("Due cards cleared: %d  •  First-try accuracy: %d/%d (%.1f%%)",
-				uniqueDue, m.QuizPassedFirstTry, uniqueDue, firstTryPct)),
+
+		title := "Daily Quiz complete! SM-2 updated."
+		leadStat := fmt.Sprintf("Due cards cleared: %d  •  First-try accuracy: %d/%d (%.1f%%)",
+			uniqueCards, m.QuizPassedFirstTry, uniqueCards, firstTryPct)
+		if m.QuizIsLearnNew {
+			title = "New cards learned! SM-2 updated."
+			leadStat = fmt.Sprintf("New cards learned: %d  •  First-try accuracy: %d/%d (%.1f%%)",
+				uniqueCards, m.QuizPassedFirstTry, uniqueCards, firstTryPct)
 		}
+
+		stats := []string{HintStyle.Render(leadStat)}
 		var details []string
 		if m.QuizEasyCount > 0 {
 			details = append(details, CorrectStyle.Render(fmt.Sprintf("Fast (Easy): %d", m.QuizEasyCount)))
@@ -115,9 +169,33 @@ func (m Model) renderQuizComplete(frameWidth int) string {
 		details = append(details, HintStyle.Render(fmt.Sprintf("Best Streak: %d", m.QuizBestStreak)))
 		stats = append(stats, strings.Join(details, "  •  "))
 
-		controls := HintStyle.Render(fmt.Sprintf("[%s] Quiz all cards  •  [%s] Browse decks  •  [%s] Main Menu",
-			KeyStyle.Render("r"), KeyStyle.Render("b"), KeyStyle.Render("Enter / q")))
-		return renderCompleteCard(frameWidth, "Daily Quiz complete! SM-2 updated.", bar, stats, controls)
+		if m.QuizIsLearnNew && len(m.LearnAddedDecks) > 0 {
+			addedLabel := m.LearnAddedDecks[0]
+			if len(m.LearnAddedDecks) > 1 {
+				addedLabel = fmt.Sprintf("%s (+%d more)", m.LearnAddedDecks[0], len(m.LearnAddedDecks)-1)
+			}
+			stats = append(stats, CorrectStyle.Render("✓ Added to active decks: ")+HintStyle.Render(addedLabel))
+		}
+
+		if previewLine := m.formatLearnPreviewLine("Next up: "); previewLine != "" {
+			stats = append(stats, previewLine)
+		}
+
+		var parts []string
+		if m.NextLearnPreview.CardCount > 0 {
+			if m.QuizIsLearnNew {
+				parts = append(parts, fmt.Sprintf("[%s] Learn %d more new", KeyStyle.Render("n"), m.NextLearnPreview.CardCount))
+			} else {
+				parts = append(parts, fmt.Sprintf("[%s] Learn %d new cards", KeyStyle.Render("n"), m.NextLearnPreview.CardCount))
+			}
+		}
+		parts = append(parts,
+			fmt.Sprintf("[%s] Quiz all cards", KeyStyle.Render("r")),
+			fmt.Sprintf("[%s] Browse decks", KeyStyle.Render("b")),
+			fmt.Sprintf("[%s] Main Menu", KeyStyle.Render("Enter / q")),
+		)
+		controls := HintStyle.Render(strings.Join(parts, "  •  "))
+		return renderCompleteCard(frameWidth, title, bar, stats, controls)
 	}
 
 	accStr := "100%"
@@ -152,14 +230,21 @@ func (m Model) renderQuizHeader(frameWidth int, isMarked bool) string {
 	}
 
 	quizLabel := "Quiz"
-	if m.QuizIsDaily {
+	if m.QuizIsLearnNew {
+		quizLabel = "Learn New"
+	} else if m.QuizIsDaily {
 		quizLabel = "Daily Quiz"
 	}
 	leftStats := HintStyle.Render(fmt.Sprintf("%s: Question %d of %d (%.1f%%)  •  Accuracy: %s",
 		quizLabel, m.CurrentIndex+1, totalCards, pct, accStr))
 
 	var badges []string
-	if m.QuizIsDaily {
+	if m.QuizIsLearnNew {
+		badges = append(badges, LearnNewPillStyle.Render("✦ LEARN NEW"))
+		if m.CurrentIndex < len(m.ActiveCards) && m.QuizMissedInSession != nil && m.QuizMissedInSession[quizCardKey(m.ActiveCards[m.CurrentIndex])] {
+			badges = append(badges, DueBadgeStyle.Render("↻ RETRY"))
+		}
+	} else if m.QuizIsDaily {
 		badges = append(badges, SyncOnPillStyle.Render("DAILY SM-2"))
 		if m.CurrentIndex < len(m.ActiveCards) && m.QuizMissedInSession != nil && m.QuizMissedInSession[quizCardKey(m.ActiveCards[m.CurrentIndex])] {
 			badges = append(badges, DueBadgeStyle.Render("↻ RETRY"))
@@ -277,7 +362,7 @@ func (m Model) renderQuizSM2FeedbackLine() string {
 			HintStyle.Render(fmt.Sprintf(" → next review in %s%s", ivl, dateSuffix))
 	case sm2.GradeWrong:
 		requeueNote := ""
-		if m.QuizIsDaily {
+		if m.isQuizAdaptive() {
 			requeueNote = "  •  re-queued for retry"
 		}
 		return HintStyle.Render("SM-2: ") + GradeWrongStyle.Render("Wrong") +

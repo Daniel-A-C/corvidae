@@ -74,6 +74,17 @@ type DailyDueSummary struct {
 	AllDueDecks      int
 }
 
+// LearnPreview caches the next recommended Learn New batch so View() does no disk I/O.
+type LearnPreview struct {
+	CardCount       int
+	PrimaryDeckRel  string
+	PrimaryDeckName string
+	RemainingInDeck int
+	TotalNewAvail   int
+	Reason          string
+	WillAddNewDeck  bool
+}
+
 // MatchBatchSize is the maximum number of card pairs displayed per matching game round.
 const MatchBatchSize = 5
 
@@ -106,8 +117,13 @@ type Model struct {
 
 	// Quiz state
 	DailyDue             DailyDueSummary
+	NextLearnPreview     LearnPreview
 	QuizIsDaily          bool
+	QuizIsLearnNew       bool
 	QuizFallbackAllDecks bool
+	LearnAddedDecks      []string
+	LearnSourceDeck      string
+	LearnReason          string
 	QuizOptions          []string
 	CorrectIndex         int
 	QuizSelectedIdx      int
@@ -687,6 +703,7 @@ func (m *Model) SetupQuiz() {
 	m.ActiveCards = all
 	m.CurrentIndex = 0
 	m.QuizIsDaily = false
+	m.QuizIsLearnNew = false
 	m.QuizFallbackAllDecks = false
 	m.QuizSelectedIdx = -1
 	m.ShowFeedback = false
@@ -726,6 +743,7 @@ func (m *Model) SetupDailyQuiz() {
 	m.ActiveCards = due
 	m.CurrentIndex = 0
 	m.QuizIsDaily = true
+	m.QuizIsLearnNew = false
 	m.QuizSelectedIdx = -1
 	m.ShowFeedback = false
 	m.IsCorrect = false
@@ -745,12 +763,97 @@ func (m *Model) SetupDailyQuiz() {
 	m.QuizPassedFirstTry = 0
 	m.QuizEasyCount = 0
 	m.QuizQuestionStart = time.Now()
+	if len(due) == 0 {
+		m.refreshLearnPreview()
+	}
 	m.GenerateQuizOptions()
+}
+
+// SetupLearnNewQuiz prepares a focused batch of brand-new cards for an adaptive SM-2 Learn New session.
+func (m *Model) SetupLearnNewQuiz(cards []deck.CardRef) {
+	shuffled := make([]deck.CardRef, len(cards))
+	copy(shuffled, cards)
+	rand.Shuffle(len(shuffled), func(i, j int) { shuffled[i], shuffled[j] = shuffled[j], shuffled[i] })
+
+	m.ActiveCards = shuffled
+	m.CurrentIndex = 0
+	m.QuizIsDaily = false
+	m.QuizIsLearnNew = true
+	m.QuizFallbackAllDecks = false
+	m.QuizSelectedIdx = -1
+	m.ShowFeedback = false
+	m.IsCorrect = false
+	m.QuizCorrect = 0
+	m.QuizStreak = 0
+	m.QuizPrevStreak = 0
+	m.QuizBestStreak = 0
+	m.QuizLastCardSnapshot = nil
+	m.QuizLastGrade = -1
+	m.QuizLastNextInterval = 0
+	m.QuizLastNextReview = ""
+	m.QuizLastWasRetry = false
+	m.QuizLastRequeuedIdx = -1
+	m.QuizMissedInSession = make(map[string]bool)
+	m.QuizRequeuedCount = 0
+	m.QuizInitialDueCount = len(shuffled)
+	m.QuizPassedFirstTry = 0
+	m.QuizEasyCount = 0
+	m.QuizQuestionStart = time.Now()
+	m.GenerateQuizOptions()
+}
+
+// isQuizAdaptive reports whether the current quiz session uses adaptive SM-2 grading and wrong-answer re-queuing.
+func (m Model) isQuizAdaptive() bool {
+	return m.QuizIsDaily || m.QuizIsLearnNew
 }
 
 // isQuizSM2Active reports whether quiz answers should update SM-2 scheduling.
 func (m Model) isQuizSM2Active() bool {
-	return m.QuizIsDaily || (m.Config != nil && m.Config.QuizSM2Sync)
+	return m.isQuizAdaptive() || (m.Config != nil && m.Config.QuizSM2Sync)
+}
+
+// selectedDeckRelPaths returns the list of currently selected deck keys.
+func (m Model) selectedDeckRelPaths() []string {
+	var rels []string
+	for k, sel := range m.SelectedFiles {
+		if sel {
+			rels = append(rels, k)
+		}
+	}
+	return rels
+}
+
+// learnBatchSize returns the configured batch size for Learn New Things Mode.
+func (m Model) learnBatchSize() int {
+	if m.Config != nil && m.Config.LearnBatchSize > 0 {
+		return m.Config.LearnBatchSize
+	}
+	return config.DefaultLearnBatchSize
+}
+
+// refreshLearnPreview computes and caches the next recommended batch of new cards so View() does no disk I/O.
+func (m *Model) refreshLearnPreview() {
+	var preview LearnPreview
+	if m.BaseDir == "" {
+		m.NextLearnPreview = preview
+		return
+	}
+	batch, err := deck.RecommendNewBatch(m.BaseDir, m.selectedDeckRelPaths(), m.learnBatchSize())
+	if err != nil || len(batch.Cards) == 0 {
+		m.NextLearnPreview = preview
+		return
+	}
+	baseName := strings.TrimSuffix(filepath.Base(batch.PrimaryDeckRel), ".yaml")
+	preview = LearnPreview{
+		CardCount:       len(batch.Cards),
+		PrimaryDeckRel:  batch.PrimaryDeckRel,
+		PrimaryDeckName: baseName,
+		RemainingInDeck: batch.RemainingInDeck,
+		TotalNewAvail:   batch.TotalNewAvail,
+		Reason:          batch.Reason,
+		WillAddNewDeck:  len(batch.NewlyAddedRels) > 0,
+	}
+	m.NextLearnPreview = preview
 }
 
 // quizCardKey returns a stable identifier for a CardRef within a quiz session.
@@ -814,6 +917,7 @@ func (m *Model) refreshDueSummary() {
 		}
 	}
 	m.DailyDue = summary
+	m.refreshLearnPreview()
 }
 
 // GenerateQuizOptions generates random multiple-choice distractors for the current question,

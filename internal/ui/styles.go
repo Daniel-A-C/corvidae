@@ -100,6 +100,7 @@ var (
 	HeatmapLevel4Style = lipgloss.NewStyle().Foreground(lipgloss.Color("#95FFB0")).Bold(true)
 	DueBadgeStyle      = lipgloss.NewStyle().Bold(true).Foreground(lipgloss.Color("#FFB86C"))
 	SyncOnPillStyle    = lipgloss.NewStyle().Bold(true).Foreground(lipgloss.Color("#50FA7B")).Background(lipgloss.Color("#2D3047")).Padding(0, 1)
+	LearnNewPillStyle  = lipgloss.NewStyle().Bold(true).Foreground(lipgloss.Color("#8BE9FD")).Background(lipgloss.Color("#2D3047")).Padding(0, 1)
 
 	// Morpheme Forge styles
 	ForgeTitleStyle       = lipgloss.NewStyle().Bold(true).Foreground(lipgloss.Color("#FF7CCB"))

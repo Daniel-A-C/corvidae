@@ -147,11 +147,15 @@ func (m Model) viewModeSelect() string {
 	if selectedCount > 0 {
 		if m.DailyDue.SelectedDueCards > 0 {
 			dailyDesc = fmt.Sprintf("%d due in %d selected — Enter to start", m.DailyDue.SelectedDueCards, m.DailyDue.SelectedDueDecks)
+		} else if m.NextLearnPreview.CardCount > 0 {
+			dailyDesc = "Caught up — press [n] to learn new cards"
 		} else {
 			dailyDesc = "All caught up in selected decks"
 		}
 	} else if m.DailyDue.AllDueCards > 0 {
 		dailyDesc = fmt.Sprintf("%d due across %d decks — Enter to start", m.DailyDue.AllDueCards, m.DailyDue.AllDueDecks)
+	} else if m.NextLearnPreview.CardCount > 0 {
+		dailyDesc = "Caught up — press [n] to learn new cards"
 	} else {
 		dailyDesc = "All decks caught up!"
 	}
@@ -200,6 +204,13 @@ func (m Model) viewModeSelect() string {
 		b.WriteString(fmt.Sprintf("  %s  %s\n",
 			KeyStyle.Render("[m]"),
 			MarkedStarStyle.Render(fmt.Sprintf("★ Practice Marked Cards (%s)", cardWord)),
+		))
+	}
+	if m.NextLearnPreview.CardCount > 0 {
+		b.WriteString(fmt.Sprintf("  %s  %s\n",
+			KeyStyle.Render("[n]"),
+			LearnNewPillStyle.Render("✦ Learn New")+" "+HintStyle.Render(fmt.Sprintf("%d cards from %s",
+				m.NextLearnPreview.CardCount, m.NextLearnPreview.PrimaryDeckName)),
 		))
 	}
 	b.WriteString(fmt.Sprintf("  %s  %s    %s  %s    %s  %s\n",
