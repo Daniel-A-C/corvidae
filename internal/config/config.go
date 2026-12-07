@@ -15,6 +15,8 @@ const (
 	DefaultTextsDir       = "memorizationTexts"
 	DefaultReadingDir     = "readingTranslationTexts"
 	DefaultForgeDir       = "forge"
+	DefaultMemesDir       = "memes"
+	DefaultMemesPort      = 8484
 	DefaultStatsFile      = "stats.yaml"
 	DefaultLearnBatchSize = 10
 	MemorizeModeOpts      = "options"
@@ -27,6 +29,8 @@ type Config struct {
 	TextsDir        string `yaml:"texts_dir,omitempty"`
 	ReadingDir      string `yaml:"reading_dir,omitempty"`
 	ForgeDir        string `yaml:"forge_dir,omitempty"`
+	MemesDir        string `yaml:"memes_dir,omitempty"`
+	MemesPort       int    `yaml:"memes_port,omitempty"`
 	StatsFile       string `yaml:"stats_file,omitempty"`
 	QuizSM2Sync     bool   `yaml:"quiz_sm2_sync"`
 	MatchSM2Sync    bool   `yaml:"match_sm2_sync"`
@@ -45,6 +49,8 @@ func Default() *Config {
 		TextsDir:        DefaultTextsDir,
 		ReadingDir:      DefaultReadingDir,
 		ForgeDir:        DefaultForgeDir,
+		MemesDir:        DefaultMemesDir,
+		MemesPort:       DefaultMemesPort,
 		StatsFile:       DefaultStatsFile,
 		QuizSM2Sync:     false,
 		MatchSM2Sync:    false,
@@ -70,6 +76,12 @@ func (c *Config) Normalize() {
 	}
 	if c.ForgeDir == "" {
 		c.ForgeDir = DefaultForgeDir
+	}
+	if c.MemesDir == "" {
+		c.MemesDir = DefaultMemesDir
+	}
+	if c.MemesPort <= 0 || c.MemesPort > 65535 {
+		c.MemesPort = DefaultMemesPort
 	}
 	if c.StatsFile == "" {
 		c.StatsFile = DefaultStatsFile

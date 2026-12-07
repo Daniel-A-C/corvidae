@@ -17,6 +17,7 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	switch msg := msg.(type) {
 	case tea.KeyMsg:
 		if msg.String() == "ctrl+c" {
+			m.stopMemesServer()
 			return m, tea.Quit
 		}
 		if m.ShowHelp {
@@ -32,7 +33,7 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		}
 		inMemorizeTyping := m.State == StateMemorize && m.MemorizeTypingMode && !m.MemorizeShowFeedback
 		inForge := m.State == StateForgeMenu || m.State == StateForgePlay || m.State == StateForgeProve || m.State == StateForgeShop || m.State == StateForgeRunOver
-		if msg.String() == "q" && !inMemorizeTyping && !inForge && !m.isSelectionKey("q") && m.State != StateQuiz && m.State != StateMatch {
+		if msg.String() == "q" && !inMemorizeTyping && !inForge && m.State != StateMemesServer && !m.isSelectionKey("q") && m.State != StateQuiz && m.State != StateMatch {
 			return m, tea.Quit
 		}
 
@@ -91,6 +92,8 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			return m.updateForgeShop(msg)
 		case StateForgeRunOver:
 			return m.updateForgeRunOver(msg)
+		case StateMemesServer:
+			return m.updateMemesServer(msg)
 		}
 
 	case tea.MouseMsg:
@@ -116,7 +119,7 @@ func (m Model) isSelectionKey(key string) bool {
 	}
 	switch m.State {
 	case StateModeSelect:
-		return idx < 8
+		return idx < 9
 	case StateDirSelect:
 		return idx < len(m.Dirs)
 	case StateDeckSelect:
@@ -202,12 +205,15 @@ func (m Model) updateModeSelect(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 	case "k":
 		m.Mode = ModeForge
 		return m.confirmModeSelect()
+	case "l":
+		m.Mode = ModeMemes
+		return m.confirmModeSelect()
 	case "up":
 		if m.Mode > 0 {
 			m.Mode--
 		}
 	case "down":
-		if m.Mode < 7 {
+		if m.Mode < 8 {
 			m.Mode++
 		}
 	case "enter", " ":
@@ -230,6 +236,10 @@ func (m Model) confirmModeSelect() (tea.Model, tea.Cmd) {
 	if m.Mode == ModeForge {
 		m.openForgeMenu()
 		return m, nil
+	}
+
+	if m.Mode == ModeMemes {
+		return m.startMemesServer()
 	}
 
 	if m.Mode == ModeMemorize {

@@ -1,0 +1,3 @@
+# Ingested real Chinese memes / 表情包
+# Drop screenshots into memes/inbox/ and ask Antigravity to ingest them using the mandarin-meme-ingest skill.
+memes: []

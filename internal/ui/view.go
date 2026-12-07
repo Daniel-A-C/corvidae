@@ -76,6 +76,8 @@ func (m Model) View() string {
 		content = m.viewForgeShop()
 	case StateForgeRunOver:
 		content = m.viewForgeRunOver()
+	case StateMemesServer:
+		content = m.viewMemesServer()
 	}
 
 	return lipgloss.Place(m.Width, m.Height, lipgloss.Center, lipgloss.Center, content)
@@ -99,6 +101,8 @@ func (m Model) modeDisplayName() string {
 		return "Matching Game"
 	case ModeForge:
 		return "Morpheme Forge"
+	case ModeMemes:
+		return "Mandarin Meme Feed"
 	default:
 		return "Practice"
 	}
@@ -172,6 +176,7 @@ func (m Model) viewModeSelect() string {
 		{"Learn by Reading", "Diglot weave immersion reader"},
 		{"Matching Game", "Two-column home-row speed pairs"},
 		{"Morpheme Forge (Mandarin)", "Hanzi compound & pivot-chain roguelike"},
+		{"Mandarin Meme Feed", "HSK 1–3 meme scroll in desktop browser"},
 	}
 
 	const titleColWidth = 27

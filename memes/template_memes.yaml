@@ -1,0 +1,438 @@
+# Starter HSK 1-3 Mandarin Template Memes for Corvidae
+# Supported templates: drake, two_buttons, expanding_brain, distracted, panda_react, doge
+memes:
+  - id: tpl-drake-sleep-coffee
+    kind: template
+    template: drake
+    level: HSK1
+    tags: [basics, coffee, sleep]
+    panels:
+      - label: reject
+        tokens:
+          - { hanzi: "早", pinyin: "zǎo", tone: 3, meaning: "early" }
+          - { hanzi: "点", pinyin: "diǎn", tone: 3, meaning: "a bit" }
+          - { hanzi: "睡觉", pinyin: "shuìjiào", tone: 4, meaning: "to sleep" }
+      - label: approve
+        tokens:
+          - { hanzi: "再", pinyin: "zài", tone: 4, meaning: "again / one more" }
+          - { hanzi: "喝", pinyin: "hē", tone: 1, meaning: "to drink" }
+          - { hanzi: "一杯", pinyin: "yìbēi", tone: 1, meaning: "one cup of" }
+          - { hanzi: "咖啡", pinyin: "kāfēi", tone: 1, meaning: "coffee" }
+    translation: "Go to sleep early? No. Drink one more cup of coffee? Yes."
+    joke_note: "早点 + verb means 'do something a little earlier', while 再 + verb means 'once more'—classic late-night self-sabotage."
+    punchline:
+      panel_index: 1
+      token_index: 3
+      options: ["咖啡", "米饭", "猫", "天气"]
+
+  - id: tpl-panda-too-expensive
+    kind: template
+    template: panda_react
+    level: HSK1
+    tags: [shopping, money]
+    panels:
+      - label: caption
+        tokens:
+          - { hanzi: "我", pinyin: "wǒ", tone: 3, meaning: "I" }
+          - { hanzi: "喜欢", pinyin: "xǐhuan", tone: 3, meaning: "to like" }
+          - { hanzi: "，", pinyin: "", tone: 0, meaning: "" }
+          - { hanzi: "但是", pinyin: "dànshì", tone: 4, meaning: "but" }
+          - { hanzi: "太", pinyin: "tài", tone: 4, meaning: "too" }
+          - { hanzi: "贵", pinyin: "guì", tone: 4, meaning: "expensive" }
+          - { hanzi: "了", pinyin: "le", tone: 5, meaning: "(emphasis particle)" }
+    translation: "I like it, but it's way too expensive."
+    joke_note: "太...了 (tài...le) is the classic HSK 1 pattern for 'too [adj]!'—perfect for deadpan 熊猫头 window-shopping pain."
+
+  - id: tpl-two-buttons-study-phone
+    kind: template
+    template: two_buttons
+    level: HSK1
+    tags: [study, procrastination]
+    panels:
+      - label: left
+        tokens:
+          - { hanzi: "学习", pinyin: "xuéxí", tone: 2, meaning: "to study" }
+          - { hanzi: "中文", pinyin: "Zhōngwén", tone: 1, meaning: "Chinese" }
+      - label: right
+        tokens:
+          - { hanzi: "看", pinyin: "kàn", tone: 4, meaning: "to look at / watch" }
+          - { hanzi: "手机", pinyin: "shǒujī", tone: 3, meaning: "phone" }
+      - label: reaction
+        tokens:
+          - { hanzi: "为什么", pinyin: "wèishénme", tone: 4, meaning: "why" }
+          - { hanzi: "这么", pinyin: "zhème", tone: 4, meaning: "so / this" }
+          - { hanzi: "难", pinyin: "nán", tone: 2, meaning: "hard / difficult" }
+          - { hanzi: "？", pinyin: "", tone: 0, meaning: "" }
+    translation: "Study Chinese vs. Look at phone — Why is this so hard?"
+    joke_note: "看手机 literally means 'look at hand-machine'—the exact habit Corvidae Meme Feed is hijacking!"
+
+  - id: tpl-doge-hungry-again
+    kind: template
+    template: doge
+    level: HSK1
+    tags: [food, daily]
+    panels:
+      - label: top
+        tokens:
+          - { hanzi: "刚", pinyin: "gāng", tone: 1, meaning: "just now" }
+          - { hanzi: "吃", pinyin: "chī", tone: 1, meaning: "to eat" }
+          - { hanzi: "完", pinyin: "wán", tone: 2, meaning: "to finish" }
+          - { hanzi: "午饭", pinyin: "wǔfàn", tone: 3, meaning: "lunch" }
+      - label: bottom
+        tokens:
+          - { hanzi: "怎么", pinyin: "zěnme", tone: 3, meaning: "how come" }
+          - { hanzi: "又", pinyin: "yòu", tone: 4, meaning: "again (already!)" }
+          - { hanzi: "饿", pinyin: "è", tone: 4, meaning: "hungry" }
+          - { hanzi: "了", pinyin: "le", tone: 5, meaning: "(change of state)" }
+          - { hanzi: "？", pinyin: "", tone: 0, meaning: "" }
+    translation: "Just finished lunch. How come I'm hungry again?!"
+    joke_note: "又 (yòu) signals an action or state repeating (often with mild exasperation), unlike 再 (zài) which is for future repetition."
+
+  - id: tpl-drake-work-weekend
+    kind: template
+    template: drake
+    level: HSK1
+    tags: [time, work]
+    panels:
+      - label: reject
+        tokens:
+          - { hanzi: "星期一", pinyin: "Xīngqīyī", tone: 1, meaning: "Monday" }
+          - { hanzi: "上班", pinyin: "shàngbān", tone: 4, meaning: "to go to work" }
+      - label: approve
+        tokens:
+          - { hanzi: "星期五", pinyin: "Xīngqīwǔ", tone: 1, meaning: "Friday" }
+          - { hanzi: "下班", pinyin: "xiàbān", tone: 4, meaning: "to get off work" }
+    translation: "Monday going to work? No. Friday getting off work? Yes."
+    joke_note: "上 (up/start) vs 下 (down/finish) pairs cleanly in 上班/下班 (start/finish work) and 上课/下课 (start/finish class)."
+
+  - id: tpl-brain-chinese-greetings
+    kind: template
+    template: expanding_brain
+    level: HSK1
+    tags: [conversation, food]
+    panels:
+      - label: tier1
+        tokens:
+          - { hanzi: "你好", pinyin: "nǐ hǎo", tone: 3, meaning: "hello" }
+      - label: tier2
+        tokens:
+          - { hanzi: "最近", pinyin: "zuìjìn", tone: 4, meaning: "recently" }
+          - { hanzi: "怎么样", pinyin: "zěnmeyàng", tone: 3, meaning: "how is it going" }
+          - { hanzi: "？", pinyin: "", tone: 0, meaning: "" }
+      - label: tier3
+        tokens:
+          - { hanzi: "你", pinyin: "nǐ", tone: 3, meaning: "you" }
+          - { hanzi: "吃", pinyin: "chī", tone: 1, meaning: "eat" }
+          - { hanzi: "了", pinyin: "le", tone: 5, meaning: "(completed)" }
+          - { hanzi: "吗", pinyin: "ma", tone: 5, meaning: "(question particle)" }
+          - { hanzi: "？", pinyin: "", tone: 0, meaning: "" }
+    translation: "Hello → How've you been? → Have you eaten yet?"
+    joke_note: "你吃了吗？ ('Have you eaten?') is the galaxy-brain traditional Chinese greeting—people aren't necessarily inviting you to dinner, just saying hi!"
+    punchline:
+      panel_index: 2
+      token_index: 1
+      options: ["吃", "睡", "买", "去"]
+
+  - id: tpl-distracted-new-hobby
+    kind: template
+    template: distracted
+    level: HSK2
+    tags: [daily, hobbies]
+    panels:
+      - label: "✨ Shiny distraction"
+        tokens:
+          - { hanzi: "新", pinyin: "xīn", tone: 1, meaning: "new" }
+          - { hanzi: "游戏", pinyin: "yóuxì", tone: 2, meaning: "game" }
+      - label: "👀 Me"
+        tokens:
+          - { hanzi: "我", pinyin: "wǒ", tone: 3, meaning: "me" }
+      - label: "😒 Ignored"
+        tokens:
+          - { hanzi: "今天", pinyin: "jīntiān", tone: 1, meaning: "today" }
+          - { hanzi: "的", pinyin: "de", tone: 5, meaning: "(possessive)" }
+          - { hanzi: "工作", pinyin: "gōngzuò", tone: 1, meaning: "work" }
+    translation: "Me looking at a new game while ignoring today's work."
+    joke_note: "的 (de) links modifier to noun: 今天的工作 = 'today's work'."
+
+  - id: tpl-panda-no-money
+    kind: template
+    template: panda_react
+    level: HSK1
+    tags: [money, humor]
+    panels:
+      - label: caption
+        tokens:
+          - { hanzi: "我", pinyin: "wǒ", tone: 3, meaning: "I" }
+          - { hanzi: "有", pinyin: "yǒu", tone: 3, meaning: "have" }
+          - { hanzi: "时间", pinyin: "shíjiān", tone: 2, meaning: "time" }
+          - { hanzi: "，", pinyin: "", tone: 0, meaning: "" }
+          - { hanzi: "但是", pinyin: "dànshì", tone: 4, meaning: "but" }
+          - { hanzi: "没有", pinyin: "méiyǒu", tone: 2, meaning: "don't have" }
+          - { hanzi: "钱", pinyin: "qián", tone: 2, meaning: "money" }
+    translation: "I have time, but I have no money."
+    joke_note: "Remember: 有 (to have) is always negated with 没 (没有), never 不有!"
+
+  - id: tpl-drake-hot-water
+    kind: template
+    template: drake
+    level: HSK2
+    tags: [culture, health]
+    panels:
+      - label: reject
+        tokens:
+          - { hanzi: "冰", pinyin: "bīng", tone: 1, meaning: "iced / cold" }
+          - { hanzi: "水", pinyin: "shuǐ", tone: 3, meaning: "water" }
+      - label: approve
+        tokens:
+          - { hanzi: "多", pinyin: "duō", tone: 1, meaning: "more" }
+          - { hanzi: "喝", pinyin: "hē", tone: 1, meaning: "drink" }
+          - { hanzi: "热", pinyin: "rè", tone: 4, meaning: "hot" }
+          - { hanzi: "水", pinyin: "shuǐ", tone: 3, meaning: "water" }
+    translation: "Ice water? No. Drink more hot water? Yes."
+    joke_note: "多喝热水 ('drink more hot water') is one of the biggest memes in Chinese culture—the universal cure-all for headaches, colds, and heartbreaks."
+    punchline:
+      panel_index: 1
+      token_index: 2
+      options: ["热", "冷", "大", "红"]
+
+  - id: tpl-two-buttons-gym-bed
+    kind: template
+    template: two_buttons
+    level: HSK2
+    tags: [health, daily]
+    panels:
+      - label: left
+        tokens:
+          - { hanzi: "去", pinyin: "qù", tone: 4, meaning: "go" }
+          - { hanzi: "运动", pinyin: "yùndòng", tone: 4, meaning: "exercise" }
+      - label: right
+        tokens:
+          - { hanzi: "在", pinyin: "zài", tone: 4, meaning: "at / in" }
+          - { hanzi: "家", pinyin: "jiā", tone: 1, meaning: "home" }
+          - { hanzi: "休息", pinyin: "xiūxi", tone: 1, meaning: "rest" }
+      - label: reaction
+        tokens:
+          - { hanzi: "明天", pinyin: "míngtiān", tone: 2, meaning: "tomorrow" }
+          - { hanzi: "再", pinyin: "zài", tone: 4, meaning: "then / later" }
+          - { hanzi: "说", pinyin: "shuō", tone: 1, meaning: "talk / decide" }
+          - { hanzi: "吧", pinyin: "ba", tone: 5, meaning: "(suggestion particle)" }
+    translation: "Go exercise vs. Rest at home — Let's decide tomorrow."
+    joke_note: "明天再说吧 ('let's talk about it tomorrow') is the ultimate polite Chinese procrastination phrase."
+
+  - id: tpl-doge-weather-cold
+    kind: template
+    template: doge
+    level: HSK1
+    tags: [weather, daily]
+    panels:
+      - label: top
+        tokens:
+          - { hanzi: "外面", pinyin: "wàimiàn", tone: 4, meaning: "outside" }
+          - { hanzi: "太", pinyin: "tài", tone: 4, meaning: "too" }
+          - { hanzi: "冷", pinyin: "lěng", tone: 3, meaning: "cold" }
+          - { hanzi: "了", pinyin: "le", tone: 5, meaning: "(emphasis)" }
+      - label: bottom
+        tokens:
+          - { hanzi: "我", pinyin: "wǒ", tone: 3, meaning: "I" }
+          - { hanzi: "不", pinyin: "bù", tone: 4, meaning: "not" }
+          - { hanzi: "想", pinyin: "xiǎng", tone: 3, meaning: "want to" }
+          - { hanzi: "出门", pinyin: "chūmén", tone: 1, meaning: "leave the house" }
+    translation: "It's too cold outside. I don't want to leave the house."
+    joke_note: "出门 literally means 'exit the door'—super common everyday way to say 'go out'."
+
+  - id: tpl-panda-forgot-word
+    kind: template
+    template: panda_react
+    level: HSK2
+    tags: [study, mandarin]
+    panels:
+      - label: caption
+        tokens:
+          - { hanzi: "这个", pinyin: "zhège", tone: 4, meaning: "this" }
+          - { hanzi: "字", pinyin: "zì", tone: 4, meaning: "character" }
+          - { hanzi: "我", pinyin: "wǒ", tone: 3, meaning: "I" }
+          - { hanzi: "昨天", pinyin: "zuótiān", tone: 2, meaning: "yesterday" }
+          - { hanzi: "明明", pinyin: "míngmíng", tone: 2, meaning: "clearly / obviously" }
+          - { hanzi: "记得", pinyin: "jìde", tone: 4, meaning: "remembered" }
+    translation: "I clearly remembered this character yesterday!!"
+    joke_note: "明明 (míngmíng) adds indignant emphasis ('clearly / I swear I...'), a staple of every flashcard learner's life."
+    punchline:
+      panel_index: 0
+      token_index: 5
+      options: ["记得", "忘记", "喜欢", "看见"]
+
+  - id: tpl-brain-ordering-coffee
+    kind: template
+    template: expanding_brain
+    level: HSK2
+    tags: [coffee, restaurant]
+    panels:
+      - label: tier1
+        tokens:
+          - { hanzi: "一杯", pinyin: "yìbēi", tone: 1, meaning: "one cup" }
+          - { hanzi: "咖啡", pinyin: "kāfēi", tone: 1, meaning: "coffee" }
+      - label: tier2
+        tokens:
+          - { hanzi: "冰", pinyin: "bīng", tone: 1, meaning: "iced" }
+          - { hanzi: "美式", pinyin: "měishì", tone: 3, meaning: "Americano" }
+          - { hanzi: "，", pinyin: "", tone: 0, meaning: "" }
+          - { hanzi: "少", pinyin: "shǎo", tone: 3, meaning: "less" }
+          - { hanzi: "冰", pinyin: "bīng", tone: 1, meaning: "ice" }
+      - label: tier3
+        tokens:
+          - { hanzi: "来", pinyin: "lái", tone: 2, meaning: "bring me" }
+          - { hanzi: "两杯", pinyin: "liǎngbēi", tone: 3, meaning: "two cups" }
+          - { hanzi: "，", pinyin: "", tone: 0, meaning: "" }
+          - { hanzi: "今天", pinyin: "jīntiān", tone: 1, meaning: "today" }
+          - { hanzi: "很", pinyin: "hěn", tone: 3, meaning: "very" }
+          - { hanzi: "累", pinyin: "lèi", tone: 4, meaning: "tired" }
+    translation: "One coffee → Iced Americano, less ice → Make it two, today is exhausting."
+    joke_note: "Using 来 (lái, 'come') when ordering food/drinks (来两杯) sounds super natural—like 'hit me with two cups'."
+
+  - id: tpl-drake-cooking-delivery
+    kind: template
+    template: drake
+    level: HSK2
+    tags: [food, daily]
+    panels:
+      - label: reject
+        tokens:
+          - { hanzi: "自己", pinyin: "zìjǐ", tone: 4, meaning: "oneself" }
+          - { hanzi: "做饭", pinyin: "zuòfàn", tone: 4, meaning: "cook a meal" }
+      - label: approve
+        tokens:
+          - { hanzi: "点", pinyin: "diǎn", tone: 3, meaning: "order" }
+          - { hanzi: "外卖", pinyin: "wàimài", tone: 4, meaning: "food delivery" }
+    translation: "Cook for myself? No. Order delivery? Yes."
+    joke_note: "点外卖 (order takeout/delivery) is one of the highest-frequency modern phrases in China."
+
+  - id: tpl-distracted-balatro
+    kind: template
+    template: distracted
+    level: HSK2
+    tags: [gaming, sleep]
+    panels:
+      - label: "✨ One more round"
+        tokens:
+          - { hanzi: "再", pinyin: "zài", tone: 4, meaning: "again" }
+          - { hanzi: "玩", pinyin: "wán", tone: 2, meaning: "play" }
+          - { hanzi: "一局", pinyin: "yìjú", tone: 2, meaning: "one round" }
+      - label: "👀 Me at 1 AM"
+        tokens:
+          - { hanzi: "凌晨", pinyin: "língchén", tone: 2, meaning: "early hours (past midnight)" }
+          - { hanzi: "的", pinyin: "de", tone: 5, meaning: "(possessive)" }
+          - { hanzi: "我", pinyin: "wǒ", tone: 3, meaning: "me" }
+      - label: "😒 Tomorrow"
+        tokens:
+          - { hanzi: "早上", pinyin: "zǎoshang", tone: 3, meaning: "morning" }
+          - { hanzi: "开会", pinyin: "kāihuì", tone: 1, meaning: "have a meeting" }
+    translation: "Me past midnight eyeing 'just one more round' while ignoring my morning meeting."
+    joke_note: "局 (jú) is the measure word for a game/match (一局 = one round/run)."
+
+  - id: tpl-panda-who-am-i
+    kind: template
+    template: panda_react
+    level: HSK1
+    tags: [basics, humor]
+    panels:
+      - label: caption
+        tokens:
+          - { hanzi: "我", pinyin: "wǒ", tone: 3, meaning: "I" }
+          - { hanzi: "是", pinyin: "shì", tone: 4, meaning: "am" }
+          - { hanzi: "谁", pinyin: "shéi", tone: 2, meaning: "who" }
+          - { hanzi: "？", pinyin: "", tone: 0, meaning: "" }
+          - { hanzi: "我", pinyin: "wǒ", tone: 3, meaning: "I" }
+          - { hanzi: "在", pinyin: "zài", tone: 4, meaning: "am at" }
+          - { hanzi: "哪儿", pinyin: "nǎr", tone: 3, meaning: "where" }
+          - { hanzi: "？", pinyin: "", tone: 0, meaning: "" }
+    translation: "Who am I? Where am I?"
+    joke_note: "我是谁？我在哪儿？ is the iconic Chinese meme caption for waking up from a 3-hour afternoon nap completely disoriented."
+
+  - id: tpl-two-buttons-save-spend
+    kind: template
+    template: two_buttons
+    level: HSK2
+    tags: [shopping, money]
+    panels:
+      - label: left
+        tokens:
+          - { hanzi: "省", pinyin: "shěng", tone: 3, meaning: "save" }
+          - { hanzi: "钱", pinyin: "qián", tone: 2, meaning: "money" }
+      - label: right
+        tokens:
+          - { hanzi: "买", pinyin: "mǎi", tone: 3, meaning: "buy" }
+          - { hanzi: "好吃的", pinyin: "hǎochīde", tone: 3, meaning: "tasty food" }
+      - label: reaction
+        tokens:
+          - { hanzi: "开心", pinyin: "kāixīn", tone: 1, meaning: "happy" }
+          - { hanzi: "最", pinyin: "zuì", tone: 4, meaning: "most" }
+          - { hanzi: "重要", pinyin: "zhòngyào", tone: 4, meaning: "important" }
+    translation: "Save money vs. Buy tasty food — Being happy is what matters most."
+    joke_note: "开心最重要 ('happiness is most important') is the go-to justification right before tapping 'Pay'."
+    punchline:
+      panel_index: 2
+      token_index: 2
+      options: ["重要", "便宜", "高兴", "容易"]
+
+  - id: tpl-doge-fast-weekend
+    kind: template
+    template: doge
+    level: HSK2
+    tags: [time, weekend]
+    panels:
+      - label: top
+        tokens:
+          - { hanzi: "周末", pinyin: "zhōumò", tone: 1, meaning: "weekend" }
+          - { hanzi: "过", pinyin: "guò", tone: 4, meaning: "pass (time)" }
+          - { hanzi: "得", pinyin: "de", tone: 5, meaning: "(degree complement)" }
+          - { hanzi: "真", pinyin: "zhēn", tone: 1, meaning: "really" }
+          - { hanzi: "快", pinyin: "kuài", tone: 4, meaning: "fast" }
+      - label: bottom
+        tokens:
+          - { hanzi: "我", pinyin: "wǒ", tone: 3, meaning: "I" }
+          - { hanzi: "还", pinyin: "hái", tone: 2, meaning: "still" }
+          - { hanzi: "没", pinyin: "méi", tone: 2, meaning: "haven't" }
+          - { hanzi: "休息", pinyin: "xiūxi", tone: 1, meaning: "rested" }
+          - { hanzi: "够", pinyin: "gòu", tone: 4, meaning: "enough" }
+    translation: "The weekend went by so fast. I still haven't rested enough."
+    joke_note: "Verb + 得 + adj (过得真快) describes *how* an action happens, and 没 + verb + 够 means 'haven't done enough of it'."
+
+  - id: tpl-drake-bug-feature
+    kind: template
+    template: drake
+    level: HSK3
+    tags: [tech, work]
+    panels:
+      - label: reject
+        tokens:
+          - { hanzi: "这是", pinyin: "zhè shì", tone: 4, meaning: "this is" }
+          - { hanzi: "一个", pinyin: "yígè", tone: 2, meaning: "a" }
+          - { hanzi: "问题", pinyin: "wèntí", tone: 4, meaning: "problem / bug" }
+      - label: approve
+        tokens:
+          - { hanzi: "这是", pinyin: "zhè shì", tone: 4, meaning: "this is" }
+          - { hanzi: "新", pinyin: "xīn", tone: 1, meaning: "new" }
+          - { hanzi: "功能", pinyin: "gōngnéng", tone: 1, meaning: "feature / function" }
+    translation: "This is a problem? No. This is a new feature? Yes."
+    joke_note: "The universal software engineer excuse, now in HSK 3 Mandarin: 问题 (problem) vs 功能 (feature)."
+
+  - id: tpl-panda-understood-nothing
+    kind: template
+    template: panda_react
+    level: HSK2
+    tags: [conversation, study]
+    panels:
+      - label: caption
+        tokens:
+          - { hanzi: "我", pinyin: "wǒ", tone: 3, meaning: "I" }
+          - { hanzi: "听", pinyin: "tīng", tone: 1, meaning: "listen" }
+          - { hanzi: "不", pinyin: "bù", tone: 4, meaning: "not (unable)" }
+          - { hanzi: "懂", pinyin: "dǒng", tone: 3, meaning: "understand" }
+          - { hanzi: "，", pinyin: "", tone: 0, meaning: "" }
+          - { hanzi: "但是", pinyin: "dànshì", tone: 4, meaning: "but" }
+          - { hanzi: "我", pinyin: "wǒ", tone: 3, meaning: "I" }
+          - { hanzi: "先", pinyin: "xiān", tone: 1, meaning: "first" }
+          - { hanzi: "笑", pinyin: "xiào", tone: 4, meaning: "laugh / smile" }
+          - { hanzi: "一下", pinyin: "yíxià", tone: 2, meaning: "a bit / briefly" }
+    translation: "I don't understand what they said, so I'll just smile and laugh first."
+    joke_note: "听不懂 (can't understand by listening) + 笑一下 (give a quick laugh)—every language learner's survival reflex."

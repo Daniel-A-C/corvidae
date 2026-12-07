@@ -105,6 +105,10 @@ func (m Model) viewDashboard() string {
 		KeyStyle.Render(fmt.Sprintf("%d", sum30.ReadingSentences)),
 		KeyStyle.Render(fmt.Sprintf("%d", sum30.ArabicDrills)),
 	))
+	b.WriteString(fmt.Sprintf("  Forge Words: %s   •   Mandarin Memes: %s\n",
+		KeyStyle.Render(fmt.Sprintf("%d", sum30.ForgeWords)),
+		KeyStyle.Render(fmt.Sprintf("%d", sum30.MemesViewed)),
+	))
 
 	b.WriteString("\n" + renderDivider(frameWidth) + "\n")
 	footerRaw := fmt.Sprintf("[%s] Refresh  •  [%s] Settings  •  [%s] Main Menu  •  [%s] Quit",

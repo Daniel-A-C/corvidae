@@ -25,6 +25,7 @@ type DailyActivity struct {
 	ReadingSentences int    `yaml:"reading_sentences,omitempty"`
 	ArabicDrills     int    `yaml:"arabic_drills,omitempty"`
 	ForgeWords       int    `yaml:"forge_words,omitempty"`
+	MemesViewed      int    `yaml:"memes_viewed,omitempty"`
 }
 
 // Total returns the combined count of study actions logged on this day.
@@ -32,7 +33,7 @@ func (d *DailyActivity) Total() int {
 	if d == nil {
 		return 0
 	}
-	return d.Reviews + d.QuizAnswered + d.MatchPairs + d.MemorizeWords + d.ReadingSentences + d.ArabicDrills + d.ForgeWords
+	return d.Reviews + d.QuizAnswered + d.MatchPairs + d.MemorizeWords + d.ReadingSentences + d.ArabicDrills + d.ForgeWords + d.MemesViewed
 }
 
 // Store persists daily study activity indexed by YYYY-MM-DD date string.
@@ -195,6 +196,15 @@ func (s *Store) RecordForgeWord(now time.Time) {
 	_ = s.Save()
 }
 
+// RecordMemeView logs one viewed/reacted meme in Mandarin Meme Feed and saves.
+func (s *Store) RecordMemeView(now time.Time) {
+	if s == nil {
+		return
+	}
+	s.dayEntry(now).MemesViewed++
+	_ = s.Save()
+}
+
 // TotalForDate returns the total logged actions for a YYYY-MM-DD date.
 func (s *Store) TotalForDate(date string) int {
 	if s == nil || s.Days == nil {
@@ -281,6 +291,8 @@ type PeriodSummary struct {
 	MemorizeWords    int
 	ReadingSentences int
 	ArabicDrills     int
+	ForgeWords       int
+	MemesViewed      int
 }
 
 // LastNDaysSummary computes totals across the last n days ending at now.
@@ -308,6 +320,8 @@ func (s *Store) LastNDaysSummary(n int, now time.Time) PeriodSummary {
 		sum.MemorizeWords += e.MemorizeWords
 		sum.ReadingSentences += e.ReadingSentences
 		sum.ArabicDrills += e.ArabicDrills
+		sum.ForgeWords += e.ForgeWords
+		sum.MemesViewed += e.MemesViewed
 	}
 	return sum
 }

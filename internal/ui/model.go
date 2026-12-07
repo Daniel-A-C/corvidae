@@ -14,6 +14,7 @@ import (
 	"flashcards/internal/config"
 	"flashcards/internal/deck"
 	"flashcards/internal/forge"
+	"flashcards/internal/memeserver"
 	"flashcards/internal/memorize"
 	"flashcards/internal/quiz"
 	"flashcards/internal/reading"
@@ -49,6 +50,7 @@ const (
 	StateForgeProve
 	StateForgeShop
 	StateForgeRunOver
+	StateMemesServer
 )
 
 const (
@@ -60,6 +62,7 @@ const (
 	ModeReading
 	ModeMatch
 	ModeForge
+	ModeMemes
 )
 
 // QuizEasyThreshold is the response time threshold within which a first-try correct
@@ -234,6 +237,10 @@ type Model struct {
 	ForgeMissPause     bool
 	ForgeShowInfo      bool
 	ForgeLastReward    int
+
+	// Mandarin Meme Feed (Browser) server state
+	MemesServer    *memeserver.Server
+	MemesServerURL string
 
 	ShowHelp bool
 

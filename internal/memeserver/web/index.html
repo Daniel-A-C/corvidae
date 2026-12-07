@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="color-scheme" content="dark" />
+  <title>Corvidae · Mandarin Meme Feed</title>
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">🐦‍⬛</span>
+        <span class="brand-title">Corvidae</span>
+        <span class="brand-sub">Mandarin Memes</span>
+      </div>
+
+      <nav class="filters" aria-label="Feed filters">
+        <button type="button" class="chip active" data-filter-kind="all">All</button>
+        <button type="button" class="chip" data-filter-kind="template">Templates</button>
+        <button type="button" class="chip" data-filter-kind="real">Real</button>
+        <span class="chip-sep" aria-hidden="true"></span>
+        <button type="button" class="chip" data-filter-level="HSK1">HSK 1</button>
+        <button type="button" class="chip" data-filter-level="HSK2">HSK 2</button>
+        <button type="button" class="chip" data-filter-level="HSK3">HSK 3</button>
+        <span class="chip-sep" aria-hidden="true"></span>
+        <button type="button" class="chip" data-filter-only="confused">🤔 Confused</button>
+      </nav>
+
+      <div class="topbar-actions">
+        <button type="button" id="btn-pinyin" class="tool-btn" title="Toggle inline Pinyin (p)">
+          <span>Pinyin</span> <kbd>p</kbd>
+        </button>
+        <button type="button" id="btn-reload" class="tool-btn" title="Reload YAML memes from disk (r)">
+          <span>↻ Reload</span>
+        </button>
+        <div class="stat-pill" id="stat-pill" title="Today's memes & Corvidae streak">
+          <span id="stat-today">0 today</span>
+          <span class="dot">·</span>
+          <span id="stat-streak">0d 🔥</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="stage" id="stage">
+    <div class="feed-shell">
+      <article class="meme-card" id="meme-card" aria-live="polite">
+        <div class="loading-state">Loading Mandarin memes…</div>
+      </article>
+
+      <aside class="rail-nav" aria-label="Feed navigation">
+        <button type="button" id="btn-prev" class="rail-btn" title="Previous meme (k / ↑)" aria-label="Previous meme">↑</button>
+        <div class="rail-counter" id="rail-counter">0 / 0</div>
+        <button type="button" id="btn-next" class="rail-btn" title="Next meme (j / ↓)" aria-label="Next meme">↓</button>
+      </aside>
+    </div>
+  </main>
+
+  <footer class="hotkey-bar">
+    <span><kbd>j</kbd>/<kbd>k</kbd> or scroll: Next / Prev</span>
+    <span><kbd>Space</kbd> Reveal joke</span>
+    <span><kbd>p</kbd> Pinyin</span>
+    <span><kbd>1</kbd> 😂 Got it</span>
+    <span><kbd>2</kbd> 🤔 Confused</span>
+    <span>Click any 汉字 to inspect &amp; ★ star</span>
+  </footer>
+
+  <!-- Native Popover API word inspector -->
+  <div id="word-popover" popover="auto" class="word-popover">
+    <div class="wp-header">
+      <span id="wp-hanzi" class="wp-hanzi"></span>
+      <span id="wp-pinyin" class="wp-pinyin"></span>
+    </div>
+    <div id="wp-meaning" class="wp-meaning"></div>
+    <div id="wp-badges" class="wp-badges"></div>
+    <div class="wp-actions">
+      <button type="button" id="wp-star-btn" class="star-btn">★ Star to Marked Deck</button>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="/app.js"></script>
+</body>
+</html>
