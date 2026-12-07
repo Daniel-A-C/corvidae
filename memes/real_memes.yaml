@@ -1,3 +1,349 @@
 # Ingested real Chinese memes / 表情包
 # Drop screenshots into memes/inbox/ and ask Antigravity to ingest them using the mandarin-meme-ingest skill.
-memes: []
+memes:
+  - id: real-20261207-001
+    kind: real
+    image: assets/real-20261207-001.jpg
+    level: HSK1
+    tags: [cat, money, 表情包]
+    source: "ChineseBQB"
+    panels:
+      - label: caption
+        tokens:
+          - { hanzi: "给", pinyin: "gěi", tone: 3, meaning: "give" }
+          - { hanzi: "我", pinyin: "wǒ", tone: 3, meaning: "me" }
+          - { hanzi: "五", pinyin: "wǔ", tone: 3, meaning: "five" }
+          - { hanzi: "块钱", pinyin: "kuàiqián", tone: 4, meaning: "kuai / yuan (spoken RMB)" }
+    translation: "Give me 5 kuai."
+    joke_note: "The cat dramatically thrusts out its splayed paw demanding 5 RMB—even though a cat's paw only shows four toes, making the tiny extortion look extra silly. People send this in WeChat group chats as a playful 'hand over lunch money / WeChat red-packet (红包)' joke. Vocab nugget: in everyday speech, people almost always say 块 (kuài) or 块钱 (kuàiqián) instead of the formal 元 (yuán)."
+
+  - id: real-20261207-002
+    kind: real
+    image: assets/real-20261207-002.jpg
+    level: HSK1
+    tags: [cat, slang, 表情包]
+    source: "ChineseBQB"
+    panels:
+      - label: caption
+        tokens:
+          - { hanzi: "我", pinyin: "wǒ", tone: 3, meaning: "I" }
+          - { hanzi: "哭", pinyin: "kū", tone: 1, meaning: "cry" }
+          - { hanzi: "了", pinyin: "le", tone: 5, meaning: "(completed / change)" }
+          - { hanzi: "，", pinyin: "", tone: 0, meaning: "" }
+          - { hanzi: "你", pinyin: "nǐ", tone: 3, meaning: "you" }
+          - { hanzi: "呢", pinyin: "ne", tone: 5, meaning: "what about...?" }
+    translation: "I'm crying, what about you?"
+    joke_note: "This low-res teary-eyed cat is one of China's most iconic WeChat/Weibo reaction stickers—it's the Mandarin cousin of 'I'm literally crying rn.' Native speakers fire it off sarcastically for anything mildly tragic, overly sentimental, or painfully relatable (like seeing a friend get off work early). Grammar nugget: 你呢 (nǐ ne) is the ultra-compact way to bounce any statement back as 'and you?'."
+
+  - id: real-20261207-003
+    kind: real
+    image: assets/real-20261207-003.jpg
+    level: HSK2
+    tags: [food, humor, 表情包]
+    source: "ChineseBQB"
+    panels:
+      - label: caption
+        tokens:
+          - { hanzi: "我", pinyin: "wǒ", tone: 3, meaning: "I" }
+          - { hanzi: "就", pinyin: "jiù", tone: 4, meaning: "only / just" }
+          - { hanzi: "吃", pinyin: "chī", tone: 1, meaning: "ate" }
+          - { hanzi: "了", pinyin: "le", tone: 5, meaning: "(completed)" }
+          - { hanzi: "一碗", pinyin: "yìwǎn", tone: 3, meaning: "one bowl of" }
+          - { hanzi: "饭", pinyin: "fàn", tone: 4, meaning: "rice / meal" }
+    translation: "I only ate ONE bowl of rice!"
+    joke_note: "Technically true—it IS one bowl—except the rice is packed into a comically massive dome three times taller than the bowl itself. People drop this sticker when joking about 'being on a diet' (减肥) or defending a huge meal. Grammar nugget: here 就 (jiù) works as 'just / only' to downplay the amount, and 碗 (wǎn) is the measure word for bowls of rice, noodles, or soup."
+
+  - id: real-20261207-004
+    kind: real
+    image: assets/real-20261207-004.jpg
+    level: HSK2
+    tags: [food, milk-tea, 表情包]
+    source: "ChineseBQB"
+    panels:
+      - label: caption
+        tokens:
+          - { hanzi: "喝", pinyin: "hē", tone: 1, meaning: "drink" }
+          - { hanzi: "杯", pinyin: "bēi", tone: 1, meaning: "cup of" }
+          - { hanzi: "奶茶", pinyin: "nǎichá", tone: 3, meaning: "milk tea / boba" }
+          - { hanzi: "怎么了", pinyin: "zěnmele", tone: 3, meaning: "what's wrong with that?" }
+    translation: "What's wrong with drinking a cup of milk tea?!"
+    joke_note: "Milk tea (奶茶) is practically a religion in modern Chinese office culture—ordering afternoon boba is a daily ritual, and this photo of someone hugging a human-sized cup turns 'just one cup' into absurd self-defense. Notice how spoken Mandarin drops 一 (yì) before the measure word (喝杯奶茶 instead of 喝一杯奶茶) for a breezier rhythm, while tacking 怎么了 onto the end gives it a cheeky 'so what?!' attitude."
+
+  - id: real-20261207-005
+    kind: real
+    image: assets/real-20261207-005.jpg
+    level: HSK2
+    tags: [dog, conversation, 表情包]
+    source: "ChineseBQB"
+    panels:
+      - label: caption
+        tokens:
+          - { hanzi: "好了", pinyin: "hǎole", tone: 3, meaning: "alright / enough" }
+          - { hanzi: "，", pinyin: "", tone: 0, meaning: "" }
+          - { hanzi: "你", pinyin: "nǐ", tone: 3, meaning: "you" }
+          - { hanzi: "不要", pinyin: "búyào", tone: 2, meaning: "don't" }
+          - { hanzi: "再", pinyin: "zài", tone: 4, meaning: "anymore / again" }
+          - { hanzi: "说", pinyin: "shuō", tone: 1, meaning: "talk / speak" }
+          - { hanzi: "了", pinyin: "le", tone: 5, meaning: "(stop doing)" }
+    translation: "Alright, stop talking."
+    joke_note: "Huskies (二哈, èr hā—literally 'goofy husky') are famous in Chinese meme culture for being chaotic loudmouths, so a human hand calmly clamping its snout shut is peak comedic timing. Send this when a friend is oversharing, flexing, or spoiling a show. Grammar nugget: 不要再 + Verb + 了 ('don't keep [verb]-ing anymore') is one of the highest-mileage HSK 2 spoken patterns."
+
+  - id: real-20261207-006
+    kind: real
+    image: assets/real-20261207-006.jpg
+    level: HSK2
+    tags: [dog, slang, pun, 表情包]
+    source: "ChineseBQB"
+    panels:
+      - label: caption
+        tokens:
+          - { hanzi: "行", pinyin: "xíng", tone: 2, meaning: "okay / fine" }
+          - { hanzi: "8", pinyin: "ba", tone: 5, meaning: "(= 吧, reluctant agreement particle)" }
+    translation: "Fine, okay then."
+    joke_note: "Pure Chinese internet 谐音梗 (homophone pun)! Because the number 8 (bā) sounds almost identical to the softening particle 吧 (ba), netizens type 行8, 好8, or 去8 to sound extra casual, cute, or slightly resigned. Paired with this dog's painfully polite tight-lipped smile, it captures the exact vibe of 'sigh... fine, whatever you say.'"
+
+  - id: real-20261207-007
+    kind: real
+    image: assets/real-20261207-007.jpg
+    level: HSK3
+    tags: [panda, chengyu, 表情包]
+    source: "ChineseBQB"
+    panels:
+      - label: caption
+        tokens:
+          - { hanzi: "不过", pinyin: "búguò", tone: 2, meaning: "only / merely" }
+          - { hanzi: "如此", pinyin: "rúcǐ", tone: 2, meaning: "like this / so-so" }
+    translation: "Nothing special. / Is that all?"
+    joke_note: "The smug 熊猫头 pushing up glowing anime-villain glasses turns a classic 4-character literary idiom into pure deadpan trash talk. Literally 'not exceeding like-this,' 不过如此 is used jokingly after barely surviving something hard (like passing a brutal exam or beating a boss) to pretend it was effortless. Notice how 不 shifts to 2nd tone (bú) before 4th-tone 过 (guò)!"
+
+  - id: real-20261207-008
+    kind: real
+    image: assets/real-20261207-008.png
+    level: HSK2
+    tags: [panda, programmer, work, 表情包]
+    source: "ChineseBQB"
+    panels:
+      - label: line1
+        tokens:
+          - { hanzi: "等", pinyin: "děng", tone: 3, meaning: "wait until" }
+          - { hanzi: "我", pinyin: "wǒ", tone: 3, meaning: "I" }
+          - { hanzi: "写", pinyin: "xiě", tone: 3, meaning: "write" }
+          - { hanzi: "完", pinyin: "wán", tone: 2, meaning: "finish" }
+          - { hanzi: "了", pinyin: "le", tone: 5, meaning: "(completed)" }
+          - { hanzi: "代码", pinyin: "dàimǎ", tone: 4, meaning: "code" }
+          - { hanzi: "，", pinyin: "", tone: 0, meaning: "" }
+      - label: line2
+        tokens:
+          - { hanzi: "我", pinyin: "wǒ", tone: 3, meaning: "I" }
+          - { hanzi: "也", pinyin: "yě", tone: 3, meaning: "also" }
+          - { hanzi: "要", pinyin: "yào", tone: 4, meaning: "want to" }
+          - { hanzi: "和", pinyin: "hé", tone: 2, meaning: "with" }
+          - { hanzi: "你们", pinyin: "nǐmen", tone: 3, meaning: "you guys" }
+          - { hanzi: "一起", pinyin: "yìqǐ", tone: 4, meaning: "together" }
+          - { hanzi: "玩", pinyin: "wán", tone: 2, meaning: "hang out / play" }
+    translation: "Once I finish writing code, I want to hang out with you guys too!"
+    joke_note: "A 熊猫头 grinning wistfully from behind literal prison bars—a classic Chinese tech-worker (程序员) self-roast about overtime (加班) feeling like jail while friends are out having fun. Two super practical HSK 2 patterns in one meme: 等 + [clause] means 'once / when [something finishes],' and 和...一起 + Verb means 'do something together with...'."
+
+  - id: real-20261207-009
+    kind: real
+    image: assets/real-20261207-009.jpg
+    level: HSK1
+    tags: [duck, slang, pun, 表情包]
+    source: "ChineseBQB"
+    panels:
+      - label: caption
+        tokens:
+          - { hanzi: "今天", pinyin: "jīntiān", tone: 1, meaning: "today" }
+          - { hanzi: "不", pinyin: "bù", tone: 4, meaning: "not" }
+          - { hanzi: "想", pinyin: "xiǎng", tone: 3, meaning: "want to" }
+          - { hanzi: "加油", pinyin: "jiāyóu", tone: 1, meaning: "work hard / push on (lit. add oil)" }
+          - { hanzi: "鸭", pinyin: "yā", tone: 1, meaning: "duck (= 呀, cute sentence particle)" }
+    translation: "I don't feel like hustling today, ya..."
+    joke_note: "Meet the 'duck pun' (鸭 = 呀)! On Chinese social media, replacing the friendly sentence-ending particle 呀 (ya) with 鸭 (yā, duck) makes any complaint sound adorably dramatic—especially paired with a thoroughly unimpressed Donald Duck. Bonus idiom: 加油 literally means 'add oil/gas,' China's #1 cheer for 'keep going / you got this!'"
+
+  - id: real-20261207-010
+    kind: real
+    image: assets/real-20261207-010.jpg
+    level: HSK2
+    tags: [duck, slang, pun, 表情包]
+    source: "ChineseBQB"
+    panels:
+      - label: caption
+        tokens:
+          - { hanzi: "冲", pinyin: "chōng", tone: 1, meaning: "charge / rush forward" }
+          - { hanzi: "鸭", pinyin: "yā", tone: 1, meaning: "duck (= 呀, hype particle)" }
+    translation: "Let's gooo! / Charge!"
+    joke_note: "冲鸭 (chōng yā) was literally voted one of China's top internet catchphrases! It's a homophone play on 冲呀 ('Charge!!'), turning a battle cry into a hyped-up duck marching forward. Chinese speakers use it for everything from 'let's crush this deadline' to 'sale starts in 1 minute, buy buy buy!'."
+
+  - id: real-20261207-011
+    kind: real
+    image: assets/real-20261207-011.jpg
+    level: HSK1
+    tags: [duck, conversation, pun, 表情包]
+    source: "ChineseBQB"
+    panels:
+      - label: caption
+        tokens:
+          - { hanzi: "对不起", pinyin: "duìbuqǐ", tone: 4, meaning: "sorry" }
+          - { hanzi: "鸭", pinyin: "yā", tone: 1, meaning: "duck (= 呀, soft/cute particle)" }
+    translation: "So sorryyy!"
+    joke_note: "A duck plunging face-first underwater like it's bowing in shame (or trying to disappear into the pond). Adding 鸭 (= 呀) softens a formal apology like 对不起 into a playful, disarming 'my bad!!'—perfect for when you're 5 minutes late or forgot to reply to a text."
+
+  - id: real-20261207-012
+    kind: real
+    image: assets/real-20261207-012.jpg
+    level: HSK1
+    tags: [tom-and-jerry, sleep, daily, 表情包]
+    source: "ChineseBQB"
+    panels:
+      - label: caption
+        tokens:
+          - { hanzi: "我", pinyin: "wǒ", tone: 3, meaning: "I" }
+          - { hanzi: "是", pinyin: "shì", tone: 4, meaning: "am" }
+          - { hanzi: "谁", pinyin: "shéi", tone: 2, meaning: "who" }
+          - { hanzi: "，", pinyin: "", tone: 0, meaning: "" }
+          - { hanzi: "我", pinyin: "wǒ", tone: 3, meaning: "I" }
+          - { hanzi: "在", pinyin: "zài", tone: 4, meaning: "am at" }
+          - { hanzi: "哪", pinyin: "nǎ", tone: 3, meaning: "where" }
+          - { hanzi: "，", pinyin: "", tone: 0, meaning: "" }
+          - { hanzi: "现在", pinyin: "xiànzài", tone: 4, meaning: "right now" }
+          - { hanzi: "才", pinyin: "cái", tone: 2, meaning: "only (so early!)" }
+          - { hanzi: "几点", pinyin: "jǐdiǎn", tone: 3, meaning: "what time" }
+    translation: "Who am I? Where am I? What time even is it right now?"
+    joke_note: "Tom & Jerry (猫和老鼠) is massively beloved in China and fuels thousands of WeChat stickers. Exhausted Jerry staring blankly at a control panel nails the 'existential dread at 9:05 AM on Monday' feeling. Grammar gold: notice 才 (cái) in 现在才几点—it adds frustrated emphasis like 'what time is it ONLY?!' (meaning the day has barely started)."
+
+  - id: real-20261207-013
+    kind: real
+    image: assets/real-20261207-013.jpg
+    level: HSK1
+    tags: [tom-and-jerry, conversation, 表情包]
+    source: "ChineseBQB"
+    panels:
+      - label: caption
+        tokens:
+          - { hanzi: "我", pinyin: "wǒ", tone: 3, meaning: "I" }
+          - { hanzi: "先", pinyin: "xiān", tone: 1, meaning: "first" }
+          - { hanzi: "走", pinyin: "zǒu", tone: 3, meaning: "leave / go" }
+          - { hanzi: "了", pinyin: "le", tone: 5, meaning: "(about to / change of state)" }
+    translation: "I'm heading out first!"
+    joke_note: "Jerry inching away across the floor wrapped like a caterpillar in a green sleeping bag turns a totally normal goodbye into a hilarious stealth exit. In real life, 我先走了 is THE standard polite phrase when you leave work, dinner, or a hangout before everyone else—literally 'I'll go first,' softened by 了."
+
+  - id: real-20261207-014
+    kind: real
+    image: assets/real-20261207-014.jpg
+    level: HSK2
+    tags: [tom-and-jerry, slang, 表情包]
+    source: "ChineseBQB"
+    panels:
+      - label: caption
+        tokens:
+          - { hanzi: "打扰", pinyin: "dǎrǎo", tone: 3, meaning: "disturb / bother" }
+          - { hanzi: "了", pinyin: "le", tone: 5, meaning: "(completed)" }
+    translation: "Sorry to bother you (I'll see myself out)."
+    joke_note: "Normally 打扰了 is polite Mandarin for 'sorry to disturb you' when knocking on someone's door. In internet meme culture—especially with Jerry casually tiptoeing backward out of the room—it's the ultimate 'nope, I'm out' reaction whenever a chat gets way too weird, awkward, or chaotic (just like the Homer Simpson backing into the bushes meme!)."
+
+  - id: real-20261207-015
+    kind: real
+    image: assets/real-20261207-015.jpg
+    level: HSK2
+    tags: [tom-and-jerry, food, daily, 表情包]
+    source: "ChineseBQB"
+    panels:
+      - label: caption
+        tokens:
+          - { hanzi: "去", pinyin: "qù", tone: 4, meaning: "go" }
+          - { hanzi: "约饭", pinyin: "yuēfàn", tone: 1, meaning: "meet up for a meal" }
+          - { hanzi: "啦", pinyin: "la", tone: 5, meaning: "(cheerful 了 + 啊)" }
+          - { hanzi: "！", pinyin: "", tone: 0, meaning: "" }
+    translation: "Off to grab food with friends!"
+    joke_note: "Pure joy on Tom's face as he skips along with a heart floating behind him. 约饭 (yuēfàn, literally 'make a date for food') is super natural modern Chinese for meeting friends to eat—way more colloquial than 一起吃晚饭. And 啦 (la) is the upbeat fusion of 了 + 啊, adding an excited 'woo-hoo!' bounce."
+
+  - id: real-20261207-016
+    kind: real
+    image: assets/real-20261207-016.jpg
+    level: HSK2
+    tags: [dog, idiom, humor, 表情包]
+    source: "ChineseBQB"
+    panels:
+      - label: caption
+        tokens:
+          - { hanzi: "真", pinyin: "zhēn", tone: 1, meaning: "really" }
+          - { hanzi: "让", pinyin: "ràng", tone: 4, meaning: "make / cause" }
+          - { hanzi: "人", pinyin: "rén", tone: 2, meaning: "a person / one" }
+          - { hanzi: "头大", pinyin: "tóudà", tone: 2, meaning: "headache-inducing (lit. head gets big)" }
+    translation: "This really gives me a headache!"
+    joke_note: "A visual literalization joke! In Mandarin, 头大 (literally 'head becomes big') is a super common everyday expression for feeling overwhelmed or having a headache over a problem—so pairing it with a Shiba Inu whose cheeks are hilariously puffed out like a balloon makes it doubly funny. Notice 让人 + [adj/verb] means 'makes one feel...'."
+
+  - id: real-20261207-017
+    kind: real
+    image: assets/real-20261207-017.jpeg
+    level: HSK2
+    tags: [cat, slang, 表情包]
+    source: "ChineseBQB"
+    panels:
+      - label: caption
+        tokens:
+          - { hanzi: "凉", pinyin: "liáng", tone: 2, meaning: "cool / cold (slang: doomed / over)" }
+          - { hanzi: "了", pinyin: "le", tone: 5, meaning: "(change of state)" }
+          - { hanzi: "。。", pinyin: "", tone: 0, meaning: "" }
+    translation: "It's over... / We're cooked."
+    joke_note: "Literally 'gone cold,' 凉了 (or the doubled 凉凉) is huge Chinese internet slang meaning 'done for / doomed / flopped'—like a dish (or a person's hopes) going stone cold. Paired with a blurry, shell-shocked kitten staring into the abyss, it's the exact Mandarin equivalent of 'we're cooked' after failing a test or breaking production."
+
+  - id: real-20261207-018
+    kind: real
+    image: assets/real-20261207-018.jpg
+    level: HSK2
+    tags: [food, humor, 表情包]
+    source: "ChineseBQB"
+    panels:
+      - label: caption
+        tokens:
+          - { hanzi: "我", pinyin: "wǒ", tone: 3, meaning: "I" }
+          - { hanzi: "饭量", pinyin: "fànliàng", tone: 4, meaning: "appetite (food capacity)" }
+          - { hanzi: "很", pinyin: "hěn", tone: 3, meaning: "very" }
+          - { hanzi: "小", pinyin: "xiǎo", tone: 3, meaning: "small" }
+          - { hanzi: "的", pinyin: "de", tone: 5, meaning: "(softening/affirmative)" }
+          - { hanzi: "一个", pinyin: "yígè", tone: 2, meaning: "one" }
+          - { hanzi: "汉堡", pinyin: "hànbǎo", tone: 4, meaning: "hamburger" }
+          - { hanzi: "就行", pinyin: "jiùxíng", tone: 4, meaning: "will be enough / is fine" }
+    translation: "I have a tiny appetite, just one burger is enough."
+    joke_note: "Same comedic DNA as the 'one bowl of rice' meme—except here a chef is hoisting a three-foot-wide mega-burger onto the counter. Two great everyday words here: 饭量 (fànliàng, literally 'meal-volume' = appetite) and the super useful spoken closer ...就行 ('...is good enough / will do')."
+
+  - id: real-20261207-019
+    kind: real
+    image: assets/real-20261207-019.jpg
+    level: HSK2
+    tags: [reaction, conversation, 表情包]
+    source: "ChineseBQB"
+    panels:
+      - label: caption
+        tokens:
+          - { hanzi: "真的", pinyin: "zhēnde", tone: 1, meaning: "real / true" }
+          - { hanzi: "假的", pinyin: "jiǎde", tone: 3, meaning: "fake / false" }
+          - { hanzi: "？！", pinyin: "", tone: 0, meaning: "" }
+    translation: "For real or fake?! (No way!)"
+    joke_note: "The suspicious side-eyeing office guy makes this the ultimate 'wait, are you messing with me?' sticker. 真的假的 is one of the most natural spoken Mandarin reactions you'll ever hear—way more expressive than a textbook 真的吗?—literally smashing 'real-one fake-one?!' together for instant disbelief."
+
+  - id: real-20261207-020
+    kind: real
+    image: assets/real-20261207-020.png
+    level: HSK3
+    tags: [panda, programmer, humor, 表情包]
+    source: "ChineseBQB"
+    panels:
+      - label: line1
+        tokens:
+          - { hanzi: "计算机", pinyin: "jìsuànjī", tone: 4, meaning: "computer science / computer" }
+          - { hanzi: "，", pinyin: "", tone: 0, meaning: "" }
+          - { hanzi: "学着", pinyin: "xuézhe", tone: 2, meaning: "studying (in progress)" }
+          - { hanzi: "挺", pinyin: "tǐng", tone: 3, meaning: "quite / pretty" }
+          - { hanzi: "有意思", pinyin: "yǒuyìsi", tone: 3, meaning: "interesting" }
+          - { hanzi: "的", pinyin: "de", tone: 5, meaning: "(emphasis)" }
+          - { hanzi: "，", pinyin: "", tone: 0, meaning: "" }
+      - label: line2
+        tokens:
+          - { hanzi: "就是", pinyin: "jiùshì", tone: 4, meaning: "it's just that..." }
+          - { hanzi: "头", pinyin: "tóu", tone: 2, meaning: "head" }
+          - { hanzi: "冷", pinyin: "lěng", tone: 3, meaning: "cold" }
+    translation: "Computer science is pretty interesting to study... it's just that my head feels cold."
+    joke_note: "In Chinese internet culture, 'programmers losing their hair' (程序员脱发) is a legendary running gag—so this 熊猫头 with only six wispy hairs left deadpans that CS is fun, except his head gets chilly! Useful conversational pattern: 挺 + [adj] + 的，就是... ('it's pretty [adj], it's just that...') is how native speakers politely deliver a hilarious 'but'."

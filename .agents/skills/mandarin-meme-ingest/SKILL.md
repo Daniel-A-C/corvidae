@@ -42,7 +42,10 @@ Also include:
 - `tags`: 2–4 short lowercase tags (e.g. `[slang, 表情包, daily]`).
 - `source`: Short source hint if known or provided by user (e.g. `"Xiaohongshu"`, `"Bilibili"`, `"Reddit"`).
 - `translation`: Natural English translation of the meme.
-- `joke_note`: 1–2 punchy sentences explaining *why it's funny*, any puns (谐音梗), internet slang, or grammar nuggets.
+- `joke_note`: A rich, enjoyable 2–4 sentence mini-breakdown explaining:
+  1. **Why it's funny / visual gag** (the contrast between image and caption, deadpan delivery, etc.).
+  2. **Cultural / WeChat context** (how and when native Chinese speakers actually send this sticker, or any 谐音梗 homophone puns / internet slang).
+  3. **A memorable grammar or vocab nugget** (1 quick takeaway the learner can reuse right away).
 
 Example entry to append under `memes:` in `memes/real_memes.yaml`:
 ```yaml
